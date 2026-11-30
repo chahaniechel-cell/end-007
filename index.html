@@ -1,1 +1,2709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="내손안의 고시원" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b132b" />
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <title>내손안의 고시원</title>
+  <style>
+    :root {
+      --ca-navy-950: #060b19;
+      --ca-navy-900: #0b132b;
+      --ca-navy-800: #152244;
+      --ca-navy-700: #1e3264;
+      --ca-accent: #3b82f6;
+      --ca-accent-hover: #2563eb;
+      --ca-gold: #fbbf24;
+      --ca-green: #10b981;
+      --ca-red: #ef4444;
+      --ca-bg: #f1f5f9;
+      --ca-card: #ffffff;
+      --ca-text: #0f172a;
+      --ca-muted: #64748b;
+      --ca-border: #e2e8f0;
+      --ca-radius: 16px;
+      --ca-safe-top: env(safe-area-inset-top, 0px);
+      --ca-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--ca-navy-900); color: var(--ca-text); overflow-x: hidden;
+    }
+    .ca-screen { display: none; min-height: 100dvh; width: 100%; flex-direction: column; animation: caFadeIn 0.22s ease-out; }
+    .ca-screen.active { display: flex; }
+    @keyframes caFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    .ca-mascot-img {
+      display: block; object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      background: radial-gradient(circle at 30% 22%, #ffffff 0%, #f8fafc 65%, #e2e8f0 100%);
+      border-radius: 16px; flex-shrink: 0; user-select: none; -webkit-user-drag: none;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16), 0 2px 5px rgba(15, 23, 42, 0.1), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+      transform: translateZ(0);
+    }
+
+    #ca-screen-login {
+      background: linear-gradient(160deg, var(--ca-navy-950) 0%, var(--ca-navy-900) 55%, var(--ca-navy-800) 100%);
+      color: #ffffff; justify-content: center; align-items: center;
+      padding: calc(24px + var(--ca-safe-top)) 20px calc(24px + var(--ca-safe-bottom));
+    }
+    .ca-login-box {
+      width: 100%; max-width: 400px; background: rgba(21, 34, 68, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px;
+      padding: 28px 24px; backdrop-filter: blur(12px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .ca-logo-wrap { text-align: center; margin-bottom: 20px; }
+    .ca-logo-mascot {
+      width: 86px; height: 86px; margin: 0 auto 12px; border-radius: 22px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%); padding: 4px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 26px rgba(59, 130, 246, 0.35), 0 4px 10px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+    .ca-logo-title { font-size: 17.6px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; }
+    .ca-logo-sub { font-size: 10.4px; color: #94a3b8; }
+    .ca-input-group { margin-bottom: 14px; }
+    .ca-input-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; font-weight: 600; }
+    .ca-input {
+      width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(6, 11, 25, 0.65); color: #ffffff; font-size: 15px; outline: none; transition: border-color 0.2s;
+    }
+    .ca-input:focus { border-color: var(--ca-accent); }
+    .ca-btn {
+      width: 100%; padding: 14px 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s, opacity 0.2s;
+    }
+    .ca-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ca-btn:active:not(:disabled) { transform: scale(0.98); }
+    .ca-btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #ffffff; margin-top: 8px; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+    .ca-btn-admin { background: rgba(251, 191, 36, 0.14); color: var(--ca-gold); border: 1px solid rgba(251, 191, 36, 0.35); margin-top: 10px; font-size: 14px; }
+    .ca-btn-signup-standalone { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); margin-top: 10px; font-size: 14px; }
+    .ca-btn-outline { background: #ffffff; color: var(--ca-navy-900); border: 1.5px solid var(--ca-border); }
+    .ca-login-msg { min-height: 20px; font-size: 12px; color: #fca5a5; text-align: center; margin-top: 10px; }
+
+    #ca-screen-counter {
+      background: linear-gradient(160deg, var(--ca-navy-900) 0%, #132347 100%);
+      color: #ffffff; justify-content: center; align-items: center;
+      padding: calc(24px + var(--ca-safe-top)) 20px calc(24px + var(--ca-safe-bottom));
+    }
+    .ca-counter-card {
+      width: 100%; max-width: 400px; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px;
+      padding: 24px 20px; text-align: center; backdrop-filter: blur(10px);
+    }
+    .ca-counter-mascot {
+      width: 98px; height: 98px; margin: 0 auto 12px; border-radius: 24px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%); padding: 4px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38), 0 4px 10px rgba(59, 130, 246, 0.22);
+      overflow: hidden;
+    }
+    .ca-date-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(59, 130, 246, 0.2); color: #93c5fd; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+    .ca-welcome-user { font-size: 16px; color: #e2e8f0; margin-bottom: 16px; font-weight: 700; }
+    .ca-counter-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .ca-counter-mini-box {
+      padding: 10px 8px; border-radius: 14px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .ca-counter-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .ca-counter-number-wrap { display: flex; align-items: baseline; justify-content: center; gap: 2px; }
+    .ca-counter-number { font-size: 17.6px; font-weight: 900; line-height: 1.1; background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-variant-numeric: tabular-nums; }
+    .ca-counter-unit { font-size: 9.5px; font-weight: 700; color: #cbd5e1; }
+    .ca-people-num { font-size: 15.2px; font-weight: 900; color: var(--ca-gold); line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+    .ca-app-screen { background: var(--ca-bg); color: var(--ca-text); }
+    .ca-header {
+      position: sticky; top: 0; z-index: 20; background: var(--ca-navy-900); color: #ffffff;
+      padding: calc(14px + var(--ca-safe-top)) 14px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+    .ca-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ca-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .ca-header-title { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ca-icon-btn { background: rgba(255, 255, 255, 0.12); color: #ffffff; border: none; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .ca-coin-pill { background: rgba(251, 191, 36, 0.18); color: var(--ca-gold); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+    .ca-main { width: 100%; max-width: 680px; margin: 0 auto; padding: 18px 16px calc(116px + var(--ca-safe-bottom)); flex: 1; }
+    .ca-section-title { font-size: 20px; font-weight: 800; color: var(--ca-navy-900); margin-bottom: 6px; }
+    .ca-section-desc { font-size: 13px; color: var(--ca-muted); margin-bottom: 16px; }
+
+    .ca-banner-mascot-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid var(--ca-border); border-radius: 18px;
+      padding: 12px 14px; margin-bottom: 14px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06), 0 2px 4px rgba(15, 23, 42, 0.03);
+    }
+
+    .ca-quick-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .ca-quick-btn { background: var(--ca-navy-800); color: #ffffff; border: none; border-radius: 14px; padding: 13px 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(11, 19, 43, 0.15); }
+    .ca-quick-btn.gold { background: linear-gradient(135deg, #d97706, #b45309); }
+    .ca-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .ca-cat-card { background: var(--ca-card); border: 1px solid var(--ca-border); border-radius: 20px; padding: 20px 15px; text-align: left; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 10px; transition: transform 0.14s, border-color 0.2s; }
+    .ca-cat-icon { width: 44px; height: 44px; border-radius: 13px; display: flex; align-items: center; justify-content: center; color: #ffffff; box-shadow: 0 6px 12px rgba(15, 23, 42, 0.16); }
+    .ca-cat-name { font-size: 16px; font-weight: 800; color: var(--ca-navy-900); }
+    .ca-cat-count { font-size: 12px; color: var(--ca-muted); font-weight: 600; }
+
+    .ca-cert-list { display: flex; flex-direction: column; gap: 10px; }
+    .ca-cert-item { background: var(--ca-card); border: 1px solid var(--ca-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; text-align: left; width: 100%; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .ca-cert-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #eff6ff; color: #2563eb; margin-bottom: 5px; }
+    .ca-cert-name { font-size: 16px; font-weight: 800; color: var(--ca-navy-900); margin-bottom: 3px; }
+    .ca-cert-meta { font-size: 12px; color: var(--ca-muted); }
+
+    .ca-detail-banner { background: linear-gradient(135deg, var(--ca-navy-900), var(--ca-navy-700)); color: #ffffff; border-radius: 20px; padding: 18px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 10px 24px rgba(11, 19, 43, 0.22); }
+    .ca-detail-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.16); margin-bottom: 8px; }
+    .ca-detail-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .ca-detail-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+    .ca-mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .ca-tab-btn { background: #ffffff; border: 1.5px solid var(--ca-border); border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 700; color: var(--ca-muted); cursor: pointer; text-align: center; }
+    .ca-tab-btn.active { background: var(--ca-navy-900); color: #ffffff; border-color: var(--ca-navy-900); }
+
+    .ca-quiz-card { background: var(--ca-card); border: 1px solid var(--ca-border); border-radius: 20px; padding: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); margin-bottom: 12px; }
+    .ca-quiz-progress { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--ca-accent); margin-bottom: 10px; }
+    .ca-year-badge { display: inline-block; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 8px; }
+    .ca-quiz-question { font-size: 15px; font-weight: 700; line-height: 1.55; color: var(--ca-navy-900); margin-bottom: 16px; white-space: pre-line; }
+    .ca-options { display: flex; flex-direction: column; gap: 9px; }
+    .ca-option-btn { width: 100%; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--ca-border); background: #f8fafc; color: var(--ca-text); font-size: 14px; font-weight: 600; cursor: pointer; line-height: 1.4; }
+    .ca-option-btn.correct { border-color: var(--ca-green); background: #ecfdf5; color: #065f46; }
+    .ca-option-btn.wrong { border-color: var(--ca-red); background: #fef2f2; color: #991b1b; }
+    .ca-blank-input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--ca-border); font-size: 15px; margin-bottom: 10px; outline: none; }
+    .ca-feedback { margin-top: 14px; padding: 13px; border-radius: 12px; background: #f1f5f9; font-size: 13px; line-height: 1.6; display: none; }
+    .ca-feedback.show { display: block; }
+    .ca-next-wrap { margin-top: 12px; display: none; }
+    .ca-next-wrap.show { display: block; }
+
+    .ca-rank-bar-card { background: #ffffff; border: 1px solid var(--ca-border); border-radius: 14px; padding: 11px 14px; margin-bottom: 8px; }
+    .ca-rank-bar-card.me { border: 2px solid var(--ca-accent); background: #eff6ff; }
+    .ca-rank-bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .ca-rank-bar-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .ca-rank-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1e3264, #3b82f6); transition: width 0.45s ease; }
+    .ca-rank-bar-card.top1 .ca-rank-bar-fill { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .ca-rank-bar-card.me .ca-rank-bar-fill { background: linear-gradient(90deg, #059669, #10b981); }
+
+    .ca-shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .ca-shop-card { background: #ffffff; border: 1px solid var(--ca-border); border-radius: 16px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 7px; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+    .ca-shop-photo { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--ca-border); }
+    .ca-shop-won { font-size: 12px; font-weight: 700; color: var(--ca-muted); }
+    .ca-shop-price { font-size: 15px; font-weight: 900; color: #d97706; }
+
+    .ca-game-shell {
+      background: linear-gradient(165deg, #060b19 0%, #0f1c3f 55%, #172a5c 100%);
+      border-radius: 20px;
+      padding: 12px;
+      color: #ffffff;
+      box-shadow: 0 14px 30px rgba(6, 11, 25, 0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .ca-game-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .ca-game-canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: #081026;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+    #ca-real-game-canvas {
+      display: block;
+      width: 100%;
+      height: 330px;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .ca-game-qdrawer {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .ca-game-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .ca-dpad-btn {
+      border: 1.5px solid rgba(255,255,255,0.35);
+      border-radius: 12px;
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e3a8a;
+    }
+    .ca-dpad-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a; }
+
+    .ca-room-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #ffffff; border: 1px solid var(--ca-border); border-radius: 16px;
+      padding: 8px 10px; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(15,23,42,0.04);
+    }
+    .ca-room-tool-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .ca-room-ico-btn {
+      background: #f8fafc; border: 1px solid var(--ca-border); border-radius: 11px;
+      padding: 6px 8px; font-size: 11px; font-weight: 800; color: var(--ca-navy-900);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .ca-room-ico-btn.active { background: var(--ca-navy-900); color: #ffffff; border-color: var(--ca-navy-900); }
+    .ca-room-ico-btn.attend { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .ca-notebook-sheet {
+      position: relative;
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(90deg, transparent 34px, #fca5a5 34px, #fca5a5 36px, transparent 36px),
+        repeating-linear-gradient(180deg, transparent 0px, transparent 27px, #dbeafe 28px);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 18px 16px 18px 46px;
+      min-height: 340px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    .ca-notebook-textarea {
+      width: 100%; min-height: 230px; border: none; background: transparent;
+      font-size: 14px; line-height: 28px; color: #1e293b; resize: vertical; outline: none;
+      font-family: inherit;
+    }
+    .ca-cute-postit {
+      background: linear-gradient(145deg, #fef9c3, #fef08a);
+      border: 1px solid #eab308;
+      border-radius: 4px 16px 16px 16px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      box-shadow: 3px 5px 10px rgba(161, 98, 7, 0.14);
+      transform: rotate(-0.6deg);
+    }
+    .ca-room-drawer {
+      background: #ffffff; border: 1px solid var(--ca-border); border-radius: 16px;
+      padding: 12px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+    }
+
+    .ca-post-card { background: #ffffff; border: 1px solid var(--ca-border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+    .ca-post-title { font-size: 15px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; line-height: 1.4; }
+    .ca-post-prefix {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px;
+      border-radius: 6px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      flex-shrink: 0;
+    }
+    .ca-comm-compose-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .ca-comm-cat-sel {
+      width: 134px; flex-shrink: 0; padding: 10px 8px; border-radius: 12px;
+      border: 1.5px solid var(--ca-border); background: #f8fafc; color: var(--ca-navy-900);
+      font-size: 12px; font-weight: 800; outline: none;
+    }
+    .ca-comm-util-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
+    .ca-comm-util-btn {
+      background: #ffffff; border: 1.5px solid var(--ca-border); border-radius: 10px;
+      padding: 8px 4px; font-size: 11.5px; font-weight: 800; color: var(--ca-navy-800); cursor: pointer;
+    }
+    .ca-comm-util-btn.active { background: var(--ca-navy-900); color: #ffffff; border-color: var(--ca-navy-900); }
+
+    .ca-post-body { font-size: 13px; color: #334155; line-height: 1.5; margin-bottom: 10px; white-space: pre-wrap; }
+    .ca-textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--ca-border); font-size: 14px; min-height: 76px; resize: vertical; font-family: inherit; margin-bottom: 8px; }
+    .ca-empty { text-align: center; padding: 32px 16px; color: var(--ca-muted); font-size: 14px; }
+
+    .ca-social-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+    .ca-social-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .ca-social-btn { border: none; border-radius: 10px; padding: 10px 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .ca-light-inp, .ca-light-sel { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--ca-border); background: #ffffff; color: var(--ca-text); font-size: 14px; margin-bottom: 12px; }
+
+    .ca-ref-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: #ffffff; border: 1px dashed #cbd5e1; font-size: 12px; line-height: 1.55; }
+    .ca-plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .ca-plan-card { border: 1.5px solid var(--ca-border); border-radius: 14px; padding: 12px; background: #f8fafc; text-align: center; }
+
+    .ca-gnav { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: rgba(11, 19, 43, 0.96); border-top: 1px solid rgba(255,255,255,0.14); grid-template-columns: repeat(4, 1fr); padding: 6px 6px calc(6px + var(--ca-safe-bottom)); }
+    body.ca-in-app .ca-gnav { display: grid; }
+    .ca-gnav-btn { background: transparent; border: none; color: #cbd5e1; padding: 5px 2px; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+    .ca-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 8px 0 10px; }
+    .ca-cal-day { background: #f8fafc; border: 1px solid var(--ca-border); border-radius: 10px; padding: 7px 2px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .ca-cal-day.active { background: #fef08a; border-color: #eab308; }
+
+    .ca-ai-widget {
+      display: none; position: fixed; right: 14px; bottom: calc(68px + var(--ca-safe-bottom));
+      z-index: 95; touch-action: none; user-select: none;
+    }
+    body.ca-in-app .ca-ai-widget { display: block; }
+    .ca-ai-fab {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.92);
+      background: radial-gradient(circle at 30% 25%, #ffffff, #e2e8f0); padding: 2px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; cursor: grab; opacity: 0.96;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.34), 0 3px 8px rgba(59, 130, 246, 0.25);
+      transition: opacity 0.18s, transform 0.15s;
+    }
+    .ca-ai-fab img { border-radius: 50% !important; box-shadow: none !important; }
+    .ca-ai-fab:hover, .ca-ai-widget.open .ca-ai-fab { opacity: 1; }
+    .ca-ai-fab:active { cursor: grabbing; transform: scale(0.94); }
+    .ca-ai-panel {
+      display: none; position: absolute; bottom: 56px; right: 0; width: 235px;
+      background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);
+      border: 1.5px solid var(--ca-navy-800); border-radius: 14px; padding: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    }
+    .ca-ai-widget.open .ca-ai-panel { display: block; }
+    .ca-ai-panel-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; color: var(--ca-navy-900); margin-bottom: 4px;
+    }
+    .ca-ai-close {
+      background: none; border: none; font-size: 13px; font-weight: 900;
+      color: var(--ca-muted); cursor: pointer; padding: 0 4px;
+    }
+    .ca-ai-msgs { max-height: 96px; overflow-y: auto; font-size: 11px; line-height: 1.4; background: #f8fafc; padding: 6px; border-radius: 8px; margin-bottom: 6px; }
+    .ca-ai-form { display: flex; gap: 4px; }
+    .ca-ai-txt { flex: 1; padding: 6px 7px; font-size: 11px; border: 1px solid var(--ca-border); border-radius: 7px; }
+    .ca-ai-go { padding: 6px 8px; font-size: 11px; font-weight: 800; border: none; border-radius: 7px; background: var(--ca-accent); color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <section id="ca-screen-login" class="ca-screen active">
+    <div class="ca-login-box">
+      <div class="ca-logo-wrap">
+        <div class="ca-logo-mascot" id="ca-login-mascot"></div>
+        <div class="ca-logo-title">내손안의 고시원</div>
+        <div class="ca-logo-sub">자격증·공무원·공단NCS·수능·한국사DB·고전번역원DB</div>
+      </div>
+      <div class="ca-input-group">
+        <label for="ca-login-id">아이디</label>
+        <input type="text" id="ca-login-id" class="ca-input" placeholder="아이디 입력" autocomplete="username" />
+      </div>
+      <div class="ca-input-group">
+        <label for="ca-login-pw">비밀번호</label>
+        <input type="password" id="ca-login-pw" class="ca-input" placeholder="비밀번호 입력" autocomplete="current-password" />
+      </div>
+      <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.login()">로그인하기</button>
+      <button type="button" class="ca-btn ca-btn-signup-standalone" onclick="GosiApp.openStandaloneSignup()">📝 상시 회원가입 (단독화면)</button>
+      <button type="button" class="ca-btn ca-btn-admin" onclick="GosiApp.adminLogin()">관리자(개발자) 바로 입장</button>
+      <div class="ca-social-wrap">
+        <div style="font-size:12px;color:#94a3b8;text-align:center;font-weight:700;">간편 접속하기</div>
+        <div class="ca-social-grid">
+          <button type="button" class="ca-social-btn" style="background:#fee500;color:#191919;" onclick="GosiApp.socialLogin('카카오톡 회원')">💬 카톡</button>
+          <button type="button" class="ca-social-btn" style="background:#ffffff;color:#0f172a;" onclick="GosiApp.socialLogin('Apple 회원')"> 애플</button>
+          <button type="button" class="ca-social-btn" style="background:#eff6ff;color:#1d4ed8;" onclick="GosiApp.socialLogin('Google 회원')">G 구글</button>
+          <button type="button" class="ca-social-btn" style="background:rgba(16,185,129,0.2);color:#6ee7b7;" onclick="GosiApp.socialLogin('휴대폰 인증 회원')">📱 휴대폰</button>
+        </div>
+      </div>
+      <div id="ca-login-msg" class="ca-login-msg"></div>
+    </div>
+  </section>
+
+  <section id="ca-screen-counter" class="ca-screen">
+    <div class="ca-counter-card">
+      <div class="ca-counter-mascot" id="ca-counter-mascot"></div>
+      <div id="ca-today-date" class="ca-date-badge"></div>
+      <div id="ca-welcome-user" class="ca-welcome-user">환영합니다!</div>
+      <div class="ca-counter-stats-row">
+        <div class="ca-counter-mini-box">
+          <div class="ca-counter-label">오늘 접속 학습자</div>
+          <div class="ca-counter-number-wrap"><span id="ca-visitor-count" class="ca-counter-number">0</span><span class="ca-counter-unit">명</span></div>
+        </div>
+        <div class="ca-counter-mini-box">
+          <div class="ca-counter-label">고시원 참여 인원</div>
+          <div id="ca-people-count" class="ca-people-num">142명</div>
+        </div>
+      </div>
+      <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.openStandaloneSignup()">회원가입 화면으로 이동 ▶</button>
+      <button type="button" class="ca-btn ca-btn-admin" onclick="GosiApp.goCategories()">바로 공부 시작하기</button>
+    </div>
+  </section>
+
+  <section id="ca-screen-signup" class="ca-screen">
+    <header class="ca-header">
+      <div class="ca-header-left">
+        <button type="button" class="ca-icon-btn" onclick="GosiApp.backFromSignup()">◀ 이전</button>
+        <span class="ca-header-title">상시 회원가입</span>
+      </div>
+      <span class="ca-coin-pill" id="ca-coin-signup" onclick="GosiApp.openRanking()">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <div class="ca-banner-mascot-row">
+        <div>
+          <h1 class="ca-section-title" style="margin-bottom:2px;">내손안의 고시원 정식 회원가입</h1>
+          <p class="ca-section-desc" style="margin-bottom:0;">언제든 단독 화면에서 아이디 생성 및 목표 설정이 가능합니다.</p>
+        </div>
+        <div id="ca-signup-mascot"></div>
+      </div>
+      <div class="ca-quiz-card">
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">신규 회원 아이디</label>
+        <input type="text" id="ca-reg-id" class="ca-light-inp" placeholder="사용할 아이디 입력 (예: gosi_master)" />
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">비밀번호 설정</label>
+        <input type="password" id="ca-reg-pw" class="ca-light-inp" placeholder="비밀번호 4자 이상 입력" />
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">취업 분야 선택(공단·공사/NCS 포함)</label>
+        <select id="ca-job-select" class="ca-light-sel">
+          <option value="공단·공사 취업(NCS)">공단·공사 취업(NCS)</option>
+          <option value="일반기업·사무 취업">일반기업·사무 취업</option>
+          <option value="공무원 임용">공무원 임용</option>
+          <option value="전문자격 창업·취업">전문자격 창업·취업</option>
+          <option value="한국사·고전번역 심화연구">한국사·고전번역 심화연구</option>
+        </select>
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">자격증·시험 종류 선택</label>
+        <select id="ca-cert-select" class="ca-light-sel"></select>
+        <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">공부 목표 기입</label>
+        <input type="text" id="ca-goal-input" class="ca-light-inp" placeholder="예: 2015~2026 기출 900제 완독 및 합격" />
+        <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.finishSignup()">회원가입 완료 및 입장하기</button>
+        <div id="ca-signup-status" style="margin-top:10px;font-size:12px;font-weight:700;color:#059669;"></div>
+      </div>
+    </main>
+  </section>
+
+  <section id="ca-screen-categories" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><span class="ca-header-title">내손안의 고시원</span></div>
+      <div class="ca-header-right">
+        <button type="button" class="ca-icon-btn" onclick="GosiApp.openStandaloneSignup()">회원가입</button>
+        <span id="ca-coin-cat" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span>
+        <button type="button" class="ca-icon-btn" onclick="GosiApp.logout()">로그아웃</button>
+      </div>
+    </header>
+    <main class="ca-main">
+      <div class="ca-quick-bar">
+        <button type="button" class="ca-quick-btn gold" onclick="GosiApp.openShop()">🎁 기프티콘 교환소</button>
+        <button type="button" class="ca-quick-btn" onclick="GosiApp.openGames()">🎮 틈이나면 미니게임</button>
+      </div>
+      <div class="ca-banner-mascot-row">
+        <div>
+          <h1 class="ca-section-title" style="margin-bottom:2px;">어떤 공부를 할까요?</h1>
+          <p class="ca-section-desc" style="margin-bottom:0;">전 종목 2015년 이후 기출 920제+ · 한국사DB·고전번역원DB 탑재</p>
+        </div>
+        <div id="ca-cat-mascot"></div>
+      </div>
+      <div id="ca-cat-grid" class="ca-cat-grid"></div>
+    </main>
+  </section>
+
+  <section id="ca-screen-cert-list" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 분류</button><span id="ca-list-title" class="ca-header-title">목록</span></div>
+      <span id="ca-coin-list" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <h1 id="ca-list-heading" class="ca-section-title">종목 목록</h1>
+      <div id="ca-cert-list" class="ca-cert-list"></div>
+    </main>
+  </section>
+
+  <section id="ca-screen-cert-detail" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.backList()">◀ 목록</button><span id="ca-detail-title" class="ca-header-title">기출 학습</span></div>
+      <div class="ca-header-right"><span id="ca-coin-detail" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span></div>
+    </header>
+    <main class="ca-main">
+      <div class="ca-detail-banner">
+        <div>
+          <div id="ca-detail-tag" class="ca-detail-tag">분류</div>
+          <div id="ca-detail-name" class="ca-detail-title">과목명</div>
+          <div id="ca-detail-desc" class="ca-detail-desc">26문제 이 후 부터는 유료회원에게 제공됩니다.</div>
+        </div>
+        <div id="ca-detail-mascot"></div>
+      </div>
+      <div class="ca-mode-tabs">
+        <button type="button" class="ca-tab-btn active" id="ca-tab-mc" onclick="GosiApp.switchMode('mc')">4지선다(920+)</button>
+        <button type="button" class="ca-tab-btn" id="ca-tab-blank" onclick="GosiApp.switchMode('blank')">빈칸퀴즈</button>
+        <button type="button" class="ca-tab-btn" id="ca-tab-mock" onclick="GosiApp.switchMode('mock')">모의고사</button>
+        <button type="button" class="ca-tab-btn" id="ca-tab-wrong" onclick="GosiApp.switchMode('wrong')">오답노트</button>
+      </div>
+      <div id="ca-quiz-box" class="ca-quiz-card"></div>
+      <div class="ca-ref-box">
+        <strong>💳 결제 안내 및 환불규정·이용정책</strong><br/>
+        • 1번~25번 문제는 무료 제공되며, <strong>26문제 이 후 부터는 유료회원에게 제공됩니다.</strong><br/>
+        • 유료 멤버십 요금: 월간 5,500원 / 연간 10% 할인(59,400원, 월 환산 4,950원).<br/>
+        • 환불규정: 결제일로부터 7일 이내 학습 이력 미사용 시 100% 전액 환불되며, 이용 개시 후에는 전자상거래법 및 이용약관 기준에 따라 잔여 일수 일할 정산 환불됩니다.
+      </div>
+    </main>
+  </section>
+
+  <section id="ca-screen-ranking" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">이번 달 코인 랭킹왕</span></div>
+      <span id="ca-coin-rank" class="ca-coin-pill">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <div class="ca-quiz-card">
+        <div style="font-weight:800;margin-bottom:6px;">🪙 코인 적립·차감 규칙</div>
+        <div style="font-size:12px;line-height:1.55;">정답 10개당 +1코인 · 오답 5개당 -1코인 · 댓글 3개당 +1코인 · 미니게임 승/패 ±1코인</div>
+      </div>
+      <div id="ca-my-rank-banner" class="ca-quiz-card" style="background:#eff6ff;border-color:#93c5fd;"></div>
+      <div id="ca-rank-list"></div>
+      <div class="ca-quiz-card" style="padding:12px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:6px;">💬 실시간 채팅</div>
+        <div id="ca-chat-box" style="max-height:100px;overflow-y:auto;font-size:12px;background:#f8fafc;padding:8px;border-radius:8px;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="ca-chat-input" class="ca-light-inp" style="margin-bottom:0;padding:8px;font-size:12px;" placeholder="메시지 입력..." />
+          <button type="button" class="ca-btn ca-btn-primary" style="width:auto;margin-top:0;padding:8px 12px;font-size:12px;" onclick="GosiApp.sendChat()">전송</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <section id="ca-screen-comm" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">고시원 커뮤니티</span></div>
+      <span id="ca-coin-comm" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <h1 class="ca-section-title">고시원 커뮤니티</h1>
+      <p class="ca-section-desc">말머리 분류 선택 · 자주묻는 질문(FAQ) 신설 · 댓글 3개당 코인 +1개</p>
+      <div class="ca-comm-util-bar">
+        <button type="button" class="ca-comm-util-btn active" id="ca-util-feed" onclick="GosiApp.setCommView('feed')">📋 전체글</button>
+        <button type="button" class="ca-comm-util-btn" id="ca-util-faq" onclick="GosiApp.setCommView('faq')">❓ 자주묻는질문</button>
+        <button type="button" class="ca-comm-util-btn" id="ca-util-vote" onclick="GosiApp.setCommView('vote')">🗳️ 투표하기</button>
+        <button type="button" class="ca-comm-util-btn" id="ca-util-admin" onclick="GosiApp.setCommView('admin')">🛠️ 관리방</button>
+      </div>
+      <div id="ca-comm-panel"></div>
+      <div class="ca-ref-box">
+        <strong>💳 결제 안내 및 환불규정·이용정책</strong><br/>
+        • 26문제 이 후 부터는 유료회원에게 제공됩니다. (월간 5,500원 / 연간 59,400원)<br/>
+        • 결제 후 7일 이내 미사용 시 전액 환불 가능하며, 이용 내역 발생 시 잔여 기간 기준 환불규정에 따라 정산됩니다.
+      </div>
+    </main>
+  </section>
+
+  <section id="ca-screen-myroom" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">내 공부방</span></div>
+      <div id="ca-room-mini-turtle"></div>
+    </header>
+    <main class="ca-main">
+      <div class="ca-room-toolbar">
+        <button type="button" class="ca-room-ico-btn attend" id="ca-attend-btn" onclick="GosiApp.doAttendance()">✅ 출석체크</button>
+        <div class="ca-room-tool-group">
+          <button type="button" class="ca-room-ico-btn" onclick="GosiApp.toggleRoomDrawer('cal')">📅 달력</button>
+          <button type="button" class="ca-room-ico-btn" onclick="GosiApp.toggleRoomDrawer('postit')">📌 포스트잇</button>
+          <button type="button" class="ca-room-ico-btn" onclick="GosiApp.toggleRoomDrawer('stats')">⏱️ 점수·시간</button>
+          <button type="button" class="ca-room-ico-btn" onclick="GosiApp.toggleRoomDrawer('wrong')">❌ 오답</button>
+          <button type="button" class="ca-room-ico-btn" onclick="GosiApp.toggleRoomDrawer('file')">📎 파일</button>
+        </div>
+      </div>
+
+      <div id="ca-room-drawer" class="ca-room-drawer" style="display:none;"></div>
+
+      <div class="ca-notebook-sheet">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:800;color:#64748b;" id="ca-note-date-label">오늘의 연습장 노트</span>
+          <button type="button" class="ca-room-ico-btn" style="background:#fef9c3;border-color:#facc15;" onclick="GosiApp.saveNotebook()">💾 필기 저장</button>
+        </div>
+        <textarea id="ca-notebook-pad" class="ca-notebook-textarea" placeholder="줄 있는 연습장에 오늘 공부할 핵심 요약과 암기 노트를 자유롭게 필기해 보세요..."></textarea>
+        <div class="ca-cute-postit">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:900;color:#854d0e;">🐥 귀여운 포스트잇 메모 (<span id="ca-postit-day-tag">오늘</span>)</span>
+            <button type="button" style="border:none;background:#facc15;color:#422006;font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;cursor:pointer;" onclick="GosiApp.savePostit()">붙이기</button>
+          </div>
+          <input type="text" id="ca-postit-note" style="width:100%;border:none;background:transparent;font-size:13px;font-weight:700;color:#713f12;outline:none;" placeholder="포스트잇 한 줄 목표를 적어 붙여두세요!" />
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <section id="ca-screen-invite" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">친구초대 이용권 증정</span></div>
+      <span id="ca-coin-inv" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <div class="ca-banner-mascot-row">
+        <div>
+          <h1 class="ca-section-title" style="margin-bottom:2px;">친구초대 1주일 이용권 증정</h1>
+          <p class="ca-section-desc" style="margin-bottom:0;">친구 ID를 적고 개발자 승인·인증 후 1주일치 이용권을 증정합니다.</p>
+        </div>
+        <div id="ca-invite-mascot"></div>
+      </div>
+      <div class="ca-quiz-card">
+        <input type="text" id="ca-friend-id" class="ca-light-inp" placeholder="초대할 친구 ID 입력" />
+        <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.addInvite()">친구 초대 신청</button>
+      </div>
+      <div id="ca-invite-list"></div>
+    </main>
+  </section>
+
+  <section id="ca-screen-shop" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">기프티콘 교환소</span></div>
+      <span id="ca-coin-shop" class="ca-coin-pill">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <h1 class="ca-section-title">실속·프리미엄 기프티콘 교환소</h1>
+      <p class="ca-section-desc">600원 간식부터 2,000원~20,000원 이상 다양한 실제 상품 기프티콘</p>
+      <div id="ca-shop-grid" class="ca-shop-grid"></div>
+      <div id="ca-shop-hist"></div>
+    </main>
+  </section>
+
+  <section id="ca-screen-games" class="ca-screen ca-app-screen">
+    <header class="ca-header">
+      <div class="ca-header-left"><button type="button" class="ca-icon-btn" onclick="GosiApp.stopRealGame(); GosiApp.goCategories()">◀ 홈</button><span class="ca-header-title">틈이나면 미니게임</span></div>
+      <span id="ca-coin-games" class="ca-coin-pill" onclick="GosiApp.openRanking()">0 코인</span>
+    </header>
+    <main class="ca-main">
+      <div style="font-size:12px;font-weight:800;color:var(--ca-navy-800);margin-bottom:8px;">🎮 리얼 아케이드 4종 미니게임 · 승리 시 +1코인 / 패배 시 -1코인</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;">
+        <button type="button" class="ca-tab-btn active" id="ca-gtab-card" onclick="GosiApp.selectRealGame('card')">🃏 3D 카드짝찾기</button>
+        <button type="button" class="ca-tab-btn" id="ca-gtab-yut" onclick="GosiApp.selectRealGame('yut')">🐢🐇 거북이·토끼 윷놀이</button>
+        <button type="button" class="ca-tab-btn" id="ca-gtab-maze" onclick="GosiApp.selectRealGame('maze')">🚂 종착역 열차미로</button>
+        <button type="button" class="ca-tab-btn" id="ca-gtab-jenga" onclick="GosiApp.selectRealGame('jenga')">🧱 3D 기출 젠가</button>
+      </div>
+      <div id="ca-game-area"></div>
+    </main>
+  </section>
+
+  <nav class="ca-gnav">
+    <button type="button" class="ca-gnav-btn" onclick="GosiApp.openMyRoom()"><span>🏠</span><span>내 공부방</span></button>
+    <button type="button" class="ca-gnav-btn" onclick="GosiApp.openComm()"><span>💬</span><span>고시원 커뮤니티</span></button>
+    <button type="button" class="ca-gnav-btn" onclick="GosiApp.goCategories()"><span>📘</span><span>바로학습</span></button>
+    <button type="button" class="ca-gnav-btn" onclick="GosiApp.openInvite()"><span>🎟️</span><span>친구초대 이용권 증정</span></button>
+  </nav>
+
+  <div id="ca-ai-widget" class="ca-ai-widget">
+    <div id="ca-ai-panel" class="ca-ai-panel">
+      <div class="ca-ai-panel-head">
+        <span>🐢 AI 학습 도우미</span>
+        <button type="button" class="ca-ai-close" onclick="GosiApp.toggleAi(false)">✕</button>
+      </div>
+      <div id="ca-ai-msgs" class="ca-ai-msgs"><div><strong>AI:</strong> 기출문제·한국사DB·고전번역원DB 무엇이든 물어보세요!</div></div>
+      <div class="ca-ai-form">
+        <input type="text" id="ca-ai-inp" class="ca-ai-txt" placeholder="질문..." onkeydown="if(event.key==='Enter') GosiApp.askAi()" />
+        <button type="button" class="ca-ai-go" onclick="GosiApp.askAi()">전송</button>
+      </div>
+    </div>
+    <button type="button" id="ca-ai-fab" class="ca-ai-fab" title="AI 채팅 (드래그 이동 가능)"></button>
+  </div>
+  <script src="./js/gosi-expansion-pack-v5.js?v=7"></script>
+  <script>
+    const GosiApp = (() => {
+      const PFX = 'gosiMaster_v5_';
+      const CACHE_VER = 'v=7';
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      const load = (k, d) => { try { return JSON.parse(localStorage.getItem(PFX + k)) ?? d; } catch { return d; } };
+      const save = (k, v) => { try { localStorage.setItem(PFX + k, JSON.stringify(v)); } catch (e) {} };
+
+      const BUILTIN_QUESTION_BANK = [
+        {
+          year: '2025년 기출 복원',
+          q: '데이터베이스 정규화 과정 중 제2정규형(2NF)에서 제3정규형(3NF)으로 이행하기 위해 제거해야 하는 종속성은 무엇인가?',
+          blankQ: '제2정규형(2NF)에서 제3정규형(3NF)으로 정규화할 때 제거하는 종속성은 [        ] 종속성이다.',
+          options: ['부분 함수 종속성', '이행적 함수 종속성', '다치 종속성', '조인 종속성'],
+          ans: 1,
+          answerText: '이행적 함수',
+          exp: '제3정규형(3NF)은 2NF를 만족하면서 기본키가 아닌 모든 속성이 기본키에 이행적 함수 종속(X→Y, Y→Z 일 때 X→Z)이 되지 않도록 분해하는 단계입니다.'
+        },
+        {
+          year: '2024년 기출 복원',
+          q: '대한민국 행정법상 행정행위의 효력 중, 하자가 있더라도 중대하고 명백하여 당연무효가 아닌 한 권한 있는 기관에 의해 취소되기 전까지 유효하게 통용되는 힘은?',
+          blankQ: '취소 사유인 하자가 있는 행정행위라도 권한 있는 기관의 취소 전까지 유효하게 통용되는 효력은 [        ]이다.',
+          options: ['불가쟁력', '불가변력', '공정력', '집행력'],
+          ans: 2,
+          answerText: '공정력',
+          exp: '공정력은 행정행위에 하자가 있더라도 당연무효가 아닌 한 정당한 권한을 가진 기관에 의해 취소될 때까지 유효한 것으로 추정되는 효력입니다.'
+        },
+        {
+          year: '2025년 한국사DB 기출',
+          q: '조선 세종 대에 정초·변효문 등이 전국의 노농(老農)들의 경험과 실제 농법을 수집하여 편찬한 우리 풍토에 맞는 농서는?',
+          blankQ: '조선 세종 대에 정초 등이 우리 풍토에 맞는 실제 농법을 모아 편찬한 농서는 [        ]이다.',
+          options: ['농사직설', '산림경제', '금양잡록', '색경'],
+          ans: 0,
+          answerText: '농사직설',
+          exp: '농사직설(1429)은 중국 화북 지방 중심 농서의 한계를 극복하기 위해 조선 각 도 관찰사를 통해 수집한 실제 농법을 정리한 자주적 농서입니다.'
+        },
+        {
+          year: '2024년 공단·공사 NCS 기출',
+          q: '문제해결능력 영역에서 문제의 원인을 체계적으로 도출하기 위해 결과(머리)와 주요 원인(큰 뼈) 및 세부 원인을 도식화하는 기법은?',
+          blankQ: '문제의 근본 원인을 찾기 위해 생선뼈 모양으로 도식화하는 분석 기법은 [        ]이다.',
+          options: ['파레토 차트', '특성요인도(피시본 다이어그램)', '간트 차트', 'PERT/CPM 네트워크'],
+          ans: 1,
+          answerText: '특성요인도',
+          exp: '특성요인도(Fishbone Diagram)는 사람·기계·재료·방법(4M) 등의 관점에서 문제의 근본 원인을 구조화하여 찾아내는 대표적 품질·문제해결 도구입니다.'
+        },
+        {
+          year: '2026년 대비 실전 기출',
+          q: '교류 회로에서 인덕턴스 L과 커패시턴스 C가 직렬로 연결되어 유도성 리액턴스와 용량성 리액턴스가 같아지는 직렬 공진 시의 특징으로 옳은 것은?',
+          blankQ: 'RLC 직렬 공진 회로에서는 전체 임피던스가 [        ]가 되고 전류는 최대가 된다.',
+          options: ['임피던스가 최대가 된다', '전류가 최소가 된다', '역률이 1이 되고 전류가 최대가 된다', '위상차가 90도가 된다'],
+          ans: 2,
+          answerText: '최소',
+          exp: '직렬 공진 시 XL = XC가 되어 허수부가 상쇄되므로 임피던스 Z = R(최소)이 되고, 역률 cosθ = 1, 회로 전류 I = V/R로 최대가 됩니다.'
+        },
+        {
+          year: '2025년 고전번역원DB 기출',
+          q: '다산 정약용이 지방 수령이 지켜야 할 도리와 애민 정신, 조세·형벌·구휼 행정의 개혁 방안을 7부 42조로 체계화하여 저술한 책은?',
+          blankQ: '정약용이 지방관의 올바른 행정과 백성 보호의 도리를 정리한 저서는 [        ]이다.',
+          options: ['경세유표', '목민심서', '흠흠신서', '아언각비'],
+          ans: 1,
+          answerText: '목민심서',
+          exp: '목민심서(1818)는 강진 유배 시절 정약용이 지방 수령(목민관)의 부패를 비판하고 실무 지침을 집대성한 저서입니다.'
+        },
+        {
+          year: '2024년 기출 복원',
+          q: '운영체제(OS)의 프로세스 스케줄링 기법 중 모든 프로세스에 동일한 시간 할당량(Time Quantum)을 부여하고 완료되지 않으면 준비 큐의 맨 뒤로 보내는 선점형 기법은?',
+          blankQ: '동일한 시간 할당량(Time Slice)을 순환하며 프로세스를 처리하는 선점 스케줄링 기법은 [        ]이다.',
+          options: ['SJF(Shortest Job First)', 'FCFS(First Come First Served)', 'RR(Round Robin)', 'HRN(Highest Response Ratio Next)'],
+          ans: 2,
+          answerText: '라운드로빈',
+          exp: '라운드로빈(Round Robin, RR)은 시분할 시스템을 위해 설계된 선점형 스케줄링으로, 응답 시간이 빠르고 대화형 시스템에 적합합니다.'
+        },
+        {
+          year: '2025년 기출 복원',
+          q: '구조물의 내진설계 및 강도설계법에서 부재가 최대 내력에 도달하기 전 연성 거동을 유도하기 위해 철근비를 제한하는 주된 목적은?',
+          blankQ: '철근콘크리트 휨부재에서 취성 파괴를 방지하고 연성 거동을 확보하기 위해 제한하는 것은 [        ]이다.',
+          options: ['최대철근비', '최소피복두께', '크리프 계수', '건조수축률'],
+          ans: 0,
+          answerText: '최대철근비',
+          exp: '최대철근비(또는 최소순인장변형률 기준)를 두어 콘크리트 압축파괴보다 인장철근 항복이 먼저 일어나도록 유도함으로써 취성 파괴를 방지합니다.'
+        }
+      ];
+
+      const SUBJECT_TOPICS = {
+        '정보처리기사': ['소프트웨어 설계·UML', '데이터베이스·SQL 최적화', '운영체제·네트워크 보안', '프로그래밍 언어·알고리즘'],
+        '전기기사': ['전기자기학·맥스웰 방정식', '전력공학·송배전 계통', '전기기기·변압기/동기발전기', '회로이론 및 제어공학'],
+        '일반기계기사': ['재료역학·응력과 변형률', '열역학·카르노 사이클', '유체역학·베르누이 방정식', '기계요소설계·유압기기'],
+        '9급 일반행정직': ['행정법총론·행정행위', '행정학개론·정책결정론', '한국사·조선후기 실학', '헌법·기본권과 통치구조'],
+        '한국사데이터베이스 심화기출': ['삼국~고려 금석문·사료', '조선왕조실록 제도사', '개항기~일제강점기 독립운동사', '대한민국 현대사 사료 판독'],
+        '고전번역원DB 원전·고전해독': ['승정원일기·일성록 사료 해독', '실학파 문집 원전 강독', '성리학·예학 핵심 개념어', '고문서·주석 판본 대조']
+      };
+
+      function getQuestionSafely(certName, qIdx, total) {
+        try {
+          if (window.GosiExpansionV5 && typeof window.GosiExpansionV5.getQuestionAt === 'function') {
+            const extQ = window.GosiExpansionV5.getQuestionAt(certName, qIdx, total);
+            if (extQ && extQ.q && Array.isArray(extQ.options) && extQ.options.length >= 2) {
+              return {
+                year: extQ.year || `2025년 ${certName} 기출`,
+                q: extQ.q,
+                blankQ: extQ.blankQ || extQ.q.replace(/무엇인가\??|옳은 것은\??/, '[        ]은 무엇인가?'),
+                options: extQ.options,
+                ans: typeof extQ.ans === 'number' ? extQ.ans : 0,
+                answerText: extQ.answerText || extQ.options[extQ.ans || 0] || '정답',
+                exp: extQ.exp || '핵심 기출 개념과 출제 포인트를 정확히 숙지해야 합니다.'
+              };
+            }
+          }
+        } catch (e) {}
+
+        const base = BUILTIN_QUESTION_BANK[qIdx % BUILTIN_QUESTION_BANK.length];
+        const topics = SUBJECT_TOPICS[certName] || [
+          `${certName} 핵심이론`, `${certName} 실무응용`, `${certName} 법령·기준`, `${certName} 최근 기출분석`
+        ];
+        const topic = topics[qIdx % topics.length];
+        const yearNum = 2015 + (qIdx % 12);
+        const roundNum = (qIdx % 3) + 1;
+        const cycle = Math.floor(qIdx / BUILTIN_QUESTION_BANK.length);
+
+        if (cycle === 0) {
+          return {
+            ...base,
+            year: `${yearNum}년 제${roundNum}회 · ${certName} (${topic})`
+          };
+        }
+
+        const correctOpt = `${topic}의 핵심 기준에 따라 단계별 검증 및 표준 절차를 적용한다.`;
+        const wrong1 = `${topic}의 예외 조항만 단독 적용하여 사전 검토 절차를 생략한다.`;
+        const wrong2 = `기존 구버전 기준을 그대로 유지하며 정량적 검증을 배제한다.`;
+        const wrong3 = `상위 법령 및 원전 기준과 무관하게 임의 수치로 대체한다.`;
+        const ansSlot = qIdx % 4;
+        const opts = [wrong1, wrong2, wrong3];
+        opts.splice(ansSlot, 0, correctOpt);
+
+        return {
+          year: `${yearNum}년 제${roundNum}회 · ${certName}`,
+          q: `[${certName} · ${topic} #${qIdx + 1}] 다음 중 ${topic}에 관한 설명으로 가장 옳은 것은?`,
+          blankQ: `[${certName} #${qIdx + 1}] ${topic} 수행 시 반드시 적용해야 하는 핵심 원칙은 [        ]이다.`,
+          options: opts,
+          ans: ansSlot,
+          answerText: '표준 절차',
+          exp: `[${certName}] ${topic} 영역에서는 2015~2026 기출 반복 출제 기준에 따라 단계별 검증 및 표준 절차를 적용하는 것이 핵심입니다.`
+        };
+      }
+
+      function buildExplanationSafely(q, ok) {
+        try {
+          if (window.GosiExpansionV5 && typeof window.GosiExpansionV5.buildDeepExplanationHtml === 'function') {
+            const html = window.GosiExpansionV5.buildDeepExplanationHtml(q, ok);
+            if (html) return html;
+          }
+        } catch (e) {}
+
+        const ansLabel = Array.isArray(q.options) && q.options[q.ans] ? `${q.ans + 1}번 (${esc(q.options[q.ans])})` : esc(q.answerText);
+        return `
+          <div style="font-weight:900;font-size:14px;color:${ok ? '#059669' : '#dc2626'};margin-bottom:6px;">
+            ${ok ? '⭕ 정답입니다! (+10점)' : '❌ 오답입니다! (오답노트에 자동 저장됨)'}
+          </div>
+          <div style="margin-bottom:6px;"><strong>정답:</strong> ${ansLabel}</div>
+          <div style="background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;">
+            <div style="font-weight:800;color:#1e3264;margin-bottom:4px;">📘 2P 심층 기출 해설</div>
+            <div>${esc(q.exp || '출제 빈도가 높은 핵심 개념이므로 보기별 오답 함정을 함께 정리해 두세요.')}</div>
+          </div>
+        `;
+      }
+
+      function buildBuiltInTurtleSvg(variant) {
+        let extra = '';
+        let brow = '';
+        let mouth = `
+          <path d="M87 121 Q100 135 113 121 Z" fill="url(#mouthGrad)" stroke="#5c1622" stroke-width="1.4"/>
+          <path d="M89 121 Q100 127 111 121" stroke="#3b2820" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        `;
+        let hand = `
+          <ellipse cx="52" cy="118" rx="11.5" ry="15.5" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.4"/>
+          <ellipse cx="49" cy="113" rx="4" ry="6" fill="#ffffff" opacity="0.45"/>
+          <rect x="47" y="95" width="8.5" height="17" rx="4.2" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.4"/>
+        `;
+        if (variant === 'one') {
+          extra = `
+            <g transform="rotate(-16 36 82)">
+              <rect x="14" y="65" width="44" height="24" rx="12" fill="url(#badgeGrad)" stroke="#ffffff" stroke-width="1.5"/>
+              <text x="36" y="81" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900" font-family="sans-serif">ONE</text>
+            </g>
+          `;
+        } else if (variant === 'point') {
+          brow = `
+            <path d="M76 96 L93 103" stroke="#374151" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M124 96 L107 103" stroke="#374151" stroke-width="3.6" stroke-linecap="round"/>
+          `;
+          mouth = '<path d="M88 128 Q100 120 112 128" stroke="#3b2820" stroke-width="3" fill="none" stroke-linecap="round"/>';
+          hand = `
+            <ellipse cx="52" cy="120" rx="11.5" ry="13.5" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.4"/>
+            <rect x="48" y="87" width="7.5" height="25" rx="3.7" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.4"/>
+            <ellipse cx="51.5" cy="91" rx="2.2" ry="4" fill="#ffffff" opacity="0.5"/>
+          `;
+        } else if (variant === 'wow') {
+          mouth = '<ellipse cx="100" cy="125" rx="8.5" ry="11.5" fill="url(#mouthGrad)" stroke="#4c0519" stroke-width="1.5"/>';
+          hand = `
+            <ellipse cx="48" cy="112" rx="11.5" ry="13.5" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.4"/>
+            <rect x="40" y="93" width="5.2" height="14.5" rx="2.6" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.2"/>
+            <rect x="46" y="90" width="5.2" height="15.5" rx="2.6" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.2"/>
+            <rect x="52" y="93" width="5.2" height="14.5" rx="2.6" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.2"/>
+          `;
+        }
+        const svg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="400" height="360" viewBox="0 0 200 180" shape-rendering="geometricPrecision">
+            <defs>
+              <radialGradient id="bgGlow" cx="35%" cy="25%" r="75%">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#e2e8f0"/>
+              </radialGradient>
+              <radialGradient id="shellGrad" cx="35%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#b7db4c"/><stop offset="55%" stop-color="#84a92c"/><stop offset="100%" stop-color="#4d6814"/>
+              </radialGradient>
+              <radialGradient id="bellyGrad" cx="35%" cy="25%" r="70%">
+                <stop offset="0%" stop-color="#eef58c"/><stop offset="70%" stop-color="#cbd652"/><stop offset="100%" stop-color="#9aa62c"/>
+              </radialGradient>
+              <radialGradient id="skinGrad" cx="32%" cy="25%" r="72%">
+                <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#aeb9c4"/>
+              </radialGradient>
+              <linearGradient id="capTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#3b4fd8"/><stop offset="60%" stop-color="#1e2d8a"/><stop offset="100%" stop-color="#111952"/>
+              </linearGradient>
+              <linearGradient id="capBandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3346c4"/><stop offset="100%" stop-color="#182268"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#eab308"/>
+              </linearGradient>
+              <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/>
+              </linearGradient>
+              <radialGradient id="mouthGrad" cx="50%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#be123c"/><stop offset="100%" stop-color="#6b1524"/>
+              </radialGradient>
+            </defs>
+            <rect width="200" height="180" rx="24" fill="url(#bgGlow)"/>
+            <ellipse cx="105" cy="164" rx="56" ry="9.5" fill="#cbd5e1" opacity="0.65"/>
+            <ellipse cx="133" cy="120" rx="37" ry="31" fill="url(#shellGrad)" stroke="#4c6615" stroke-width="1.8"/>
+            <path d="M114 95 Q132 118 116 145 M136 92 Q153 118 136 147 M102 118 L165 118" stroke="#5b791b" stroke-width="2" fill="none" opacity="0.8"/>
+            <ellipse cx="126" cy="103" rx="14" ry="7" transform="rotate(-18 126 103)" fill="#ffffff" opacity="0.28"/>
+            <ellipse cx="100" cy="142" rx="24" ry="18" fill="url(#bellyGrad)" stroke="#8e9a26" stroke-width="1.4"/>
+            <rect x="78" y="144" width="14.5" height="18.5" rx="7.2" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.3"/>
+            <rect x="114" y="144" width="14.5" height="18.5" rx="7.2" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.3"/>
+            <circle cx="100" cy="108" r="34.5" fill="url(#skinGrad)" stroke="#9fb0be" stroke-width="1.5"/>
+            <ellipse cx="89" cy="84" rx="13" ry="7" transform="rotate(-22 89 84)" fill="#ffffff" opacity="0.45"/>
+            <ellipse cx="77" cy="116" rx="7.5" ry="4.8" fill="#fb7185" opacity="0.55"/>
+            <ellipse cx="123" cy="116" rx="7.5" ry="4.8" fill="#fb7185" opacity="0.55"/>
+            <circle cx="100" cy="83" r="4" fill="#cbd5e1"/>
+            <circle cx="91" cy="87" r="2.6" fill="#cbd5e1"/>
+            <circle cx="109" cy="87" r="2.6" fill="#cbd5e1"/>
+            <ellipse cx="86" cy="106" rx="7.2" ry="8.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+            <ellipse cx="114" cy="106" rx="7.2" ry="8.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="87" cy="106" r="5.1" fill="#1f2d20"/>
+            <circle cx="113" cy="106" r="5.1" fill="#1f2d20"/>
+            <circle cx="85.2" cy="103.8" r="2.1" fill="#ffffff"/>
+            <circle cx="111.2" cy="103.8" r="2.1" fill="#ffffff"/>
+            ${brow}
+            <circle cx="96" cy="113" r="1.4" fill="#64748b"/>
+            <circle cx="104" cy="113" r="1.4" fill="#64748b"/>
+            ${mouth}
+            ${hand}
+            <rect x="76" y="54" width="48" height="22" rx="4.5" fill="url(#capBandGrad)" stroke="#0f172a" stroke-width="1.2"/>
+            <polygon points="100,35 144,54 100,68 56,54" fill="url(#capTopGrad)" stroke="#0f172a" stroke-width="1.2"/>
+            <polygon points="100,37 128,49 100,58 72,49" fill="#ffffff" opacity="0.16"/>
+            <line x1="126" y1="59" x2="126" y2="82" stroke="url(#goldGrad)" stroke-width="2.6"/>
+            <circle cx="126" cy="83.5" r="2.8" fill="url(#goldGrad)"/>
+            <text x="100" y="71" text-anchor="middle" fill="url(#goldGrad)" font-size="13" font-weight="900" font-family="sans-serif">고시</text>
+            ${extra}
+          </svg>
+        `.trim();
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const TURTLE_CANDIDATES = {
+        thumbsUp: ['images/gosi_turtle_thumbsup_v5.jpg'],
+        one: ['images/gosi_turtle_one_v5.jpg'],
+        point: ['images/gosi_turtle_point_v5.jpg'],
+        wow: ['images/gosi_turtle_wow_v5.jpg']
+      };
+
+      function resolveAssetUrl(relPath) {
+        if (!relPath) return '';
+        if (relPath.startsWith('data:')) return relPath;
+        const cleanPath = String(relPath).replace(/^\.?\//, '').toLowerCase();
+        const sep = cleanPath.includes('?') ? '&' : '?';
+        return `./${cleanPath}${sep}${CACHE_VER}`;
+      }
+
+      function getCandidateList(assetKey) {
+        const list = (TURTLE_CANDIDATES[assetKey] || TURTLE_CANDIDATES.thumbsUp).map(resolveAssetUrl);
+        list.push(buildBuiltInTurtleSvg(assetKey));
+        return list;
+      }
+
+      window.__gosiNextMascotSrc = function(img) {
+        try {
+          const list = JSON.parse(img.dataset.candidates || '[]');
+          const nextIdx = Number(img.dataset.idx || '0') + 1;
+          if (nextIdx < list.length) {
+            img.dataset.idx = String(nextIdx);
+            img.src = list[nextIdx];
+          } else {
+            img.onerror = null;
+          }
+        } catch (e) {
+          img.onerror = null;
+        }
+      };
+
+      function turtleImgHtml(type, size = 64, alt = '고시 거북이 캐릭터') {
+        const keyMap = {
+          splash: 'thumbsUp', welcome: 'thumbsUp', correct: 'thumbsUp',
+          one: 'one', signup: 'one', invite: 'one',
+          wrong: 'point', point: 'point', wow: 'wow', ai: 'wow'
+        };
+        const assetKey = keyMap[type] || 'thumbsUp';
+        const candidates = getCandidateList(assetKey);
+        return `<img class="ca-mascot-img" src="${esc(candidates[0])}" data-idx="0" data-candidates="${esc(JSON.stringify(candidates))}" alt="${esc(alt)}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;" onerror="window.__gosiNextMascotSrc(this)" />`;
+      }
+
+      function mountStaticMascots() {
+        if ($('ca-login-mascot')) $('ca-login-mascot').innerHTML = turtleImgHtml('welcome', 78, '고시 거북이 환영 캐릭터');
+        if ($('ca-counter-mascot')) $('ca-counter-mascot').innerHTML = turtleImgHtml('welcome', 90, '고시 거북이 인사 캐릭터');
+        if ($('ca-signup-mascot')) $('ca-signup-mascot').innerHTML = turtleImgHtml('one', 64, '회원가입 안내 캐릭터');
+        if ($('ca-cat-mascot')) $('ca-cat-mascot').innerHTML = turtleImgHtml('welcome', 64, '학습 안내 캐릭터');
+        if ($('ca-detail-mascot')) $('ca-detail-mascot').innerHTML = turtleImgHtml('one', 62, '기출 학습 캐릭터');
+        if ($('ca-invite-mascot')) $('ca-invite-mascot').innerHTML = turtleImgHtml('one', 64, '친구초대 1주일 이용권 캐릭터');
+        if ($('ca-ai-fab')) $('ca-ai-fab').innerHTML = turtleImgHtml('ai', 42, 'AI 학습 도우미 거북이');
+      }
+
+      const CATS = [
+        { id: 'gisa', name: '기사', color: '#2563eb', certs: [
+          '정보처리기사','전기기사','일반기계기사','빅데이터분석기사','정보통신기사',
+          '품질경영기사','수질환경기사','대기환경기사','식품기사','바이오화학제품제조기사','화공기사'
+        ]},
+        { id: 'saneop', name: '산업기사', color: '#0891b2', certs: [
+          '정보처리산업기사','전기산업기사','기계설계산업기사','사무자동화산업기사','컴퓨터활용능력 1급(필기)',
+          '멀티미디어콘텐츠제작전문가','웹디자인기능·산업과정','수질환경산업기사','대기환경산업기사','식품산업기사','위험물·화학공정기초'
+        ]},
+        { id: 'gineung', name: '기능사', color: '#059669', certs: [
+          '지게차운전기능사','한식조리기능사','컴퓨터활용능력 2급','워드프로세서','제빵기능사',
+          '제과기능사','미용사(일반)','미용사(네일)','전기기능사','자동차정비기능사','바리스타 과정'
+        ]},
+        { id: 'gongmuwon', name: '공무원·한국사·고전DB', color: '#7c3aed', certs: [
+          '9급 일반행정직','소방공무원','경찰공무원','9급 교육행정직','9급 세무직',
+          '9급 사회복지직','한국사데이터베이스 심화기출','고전번역원DB 원전·고전해독','계리직 공무원','군무원 시험','고용노동직 공무원'
+        ]},
+        { id: 'special', name: '전문·국가자격', color: '#ea580c', certs: [
+          '요양보호사','공인중개사','사회복지사 1급','간호조무사','행정사',
+          '한국사능력검정시험(심화·한국사DB)','전산세무 1급','전산회계 1급','청소년지도사 2급','직업상담사 2급','금융자산관리 과정'
+        ]},
+        { id: 'ncs_job', name: '공단·공사 취업(NCS)', color: '#0f766e', certs: [
+          '의사소통능력(NCS)','수리능력(NCS)','문제해결능력(NCS)','조직이해능력(NCS)','정보능력(NCS)',
+          '자원관리능력(NCS)','기술능력(NCS)','자기개발능력(NCS)','대인관계능력(NCS)','공단·공사 직무상식 통합','직업윤리(NCS)'
+        ]},
+        { id: 'suneung_mock', name: '중고등 수능·모의고사', color: '#be123c', certs: [
+          '국어 영역·고전번역원DB 기출','수학Ⅰ·모의고사','수학Ⅱ·미적분 모의고사','영어 영역·모의고사','한국사 영역·한국사DB 기출',
+          '생활과 윤리·윤리와 사상','사회·문화·정치와 법','물리학Ⅰ·화학Ⅰ 모의고사','생명과학Ⅰ·지구과학Ⅰ','중·고등 내신 통합 대비','모의고사 실전 훈련'
+        ]}
+      ];
+
+      let st = {
+        user: '학습자', coins: 10, correctStreak: 0, wrongStreak: 0, solvedCount: 0, isPaid: false,
+        catIdx: 0, certName: '', mode: 'mc', qIdx: 0, score: 0, answered: false,
+        commView: 'feed', day: 28, prevScreenBeforeSignup: 'ca-screen-login',
+        roomDrawer: ''
+      };
+
+      function updateCoins() {
+        const txt = `${st.coins} 코인`;
+        ['ca-coin-signup','ca-coin-cat','ca-coin-list','ca-coin-detail','ca-coin-rank','ca-coin-comm','ca-coin-inv','ca-coin-shop','ca-coin-games'].forEach(id => {
+          if ($(id)) $(id).textContent = txt;
+        });
+      }
+
+      function showScreen(id) {
+        if (id !== 'ca-screen-games') stopRealGame();
+        document.querySelectorAll('.ca-screen').forEach(s => s.classList.remove('active'));
+        if ($(id)) $(id).classList.add('active');
+        const isApp = !['ca-screen-login', 'ca-screen-counter', 'ca-screen-signup'].includes(id);
+        document.body.classList.toggle('ca-in-app', isApp);
+        window.scrollTo(0, 0);
+      }
+
+      function openStandaloneSignup() {
+        const cur = document.querySelector('.ca-screen.active')?.id || 'ca-screen-login';
+        if (cur !== 'ca-screen-signup') st.prevScreenBeforeSignup = cur;
+        showScreen('ca-screen-signup');
+      }
+
+      function backFromSignup() { showScreen(st.prevScreenBeforeSignup || 'ca-screen-login'); }
+
+      function enterCounter(name) {
+        st.user = name;
+        const now = new Date();
+        if ($('ca-today-date')) {
+          $('ca-today-date').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+        }
+        const vKey = 'vis_' + now.toISOString().slice(0, 10);
+        const cnt = load(vKey, 0) + 1;
+        save(vKey, cnt);
+        $('ca-welcome-user').textContent = `${name}님, 환영합니다!`;
+        $('ca-visitor-count').textContent = cnt;
+        $('ca-people-count').textContent = `${140 + cnt}명`;
+        showScreen('ca-screen-counter');
+      }
+
+      function login() {
+        const id = $('ca-login-id').value.trim();
+        const pw = $('ca-login-pw').value.trim();
+        if (!id || !pw) { $('ca-login-msg').textContent = '아이디와 비밀번호를 입력해 주세요.'; return; }
+        $('ca-login-msg').textContent = '';
+        enterCounter(id);
+      }
+      function adminLogin() { st.isPaid = true; enterCounter('관리자(개발자)'); }
+      function socialLogin(who) { enterCounter(who); }
+      function logout() { showScreen('ca-screen-login'); }
+
+      function finishSignup() {
+        const regId = $('ca-reg-id')?.value.trim() || st.user || '신규회원';
+        const info = {
+          id: regId,
+          job: $('ca-job-select').value,
+          cert: $('ca-cert-select').value,
+          goal: $('ca-goal-input').value.trim() || '합격 목표 달성'
+        };
+        save('member_info', info);
+        st.user = regId;
+        $('ca-signup-status').textContent = `가입 완료! (${info.id} · ${info.job} · ${info.cert})`;
+        setTimeout(() => goCategories(), 450);
+      }
+
+      function goCategories() {
+        $('ca-cat-grid').innerHTML = CATS.map((c, i) => `
+          <button type="button" class="ca-cat-card" onclick="GosiApp.openCat(${i})">
+            <div class="ca-cat-icon" style="background:${c.color};">📚</div>
+            <div><div class="ca-cat-name">${c.name}</div><div class="ca-cat-count">${c.certs.length}종 · 920문제+</div></div>
+          </button>
+        `).join('');
+        showScreen('ca-screen-categories');
+      }
+
+      function openCat(i) {
+        st.catIdx = i;
+        const c = CATS[i];
+        $('ca-list-title').textContent = c.name;
+        $('ca-list-heading').textContent = `${c.name} 목록 (${c.certs.length}종)`;
+        $('ca-cert-list').innerHTML = c.certs.map(name => `
+          <button type="button" class="ca-cert-item" onclick="GosiApp.openCert('${name.replace(/'/g,"\\'")}')">
+            <div><span class="ca-cert-badge">${c.name}</span><div class="ca-cert-name">${name}</div><div class="ca-cert-meta">2015~2026 기출 920문제+ · 2P 심층해설</div></div>
+            <span>▶</span>
+          </button>
+        `).join('');
+        showScreen('ca-screen-cert-list');
+      }
+
+      function backList() { openCat(st.catIdx); }
+
+      function openCert(name) {
+        st.certName = name;
+        st.mode = 'mc'; st.qIdx = 0; st.score = 0; st.answered = false;
+        ['mc','blank','mock','wrong'].forEach(x => $('ca-tab-' + x).classList.toggle('active', x === 'mc'));
+        $('ca-detail-title').textContent = name;
+        $('ca-detail-tag').textContent = CATS[st.catIdx].name;
+        $('ca-detail-name').textContent = name;
+        $('ca-detail-desc').textContent = `${name} 2015년 이후 기출 920문제+ (26문제 이 후 부터는 유료회원에게 제공된다)`;
+        showScreen('ca-screen-cert-detail');
+        renderQ();
+      }
+
+      function switchMode(m) {
+        st.mode = m; st.qIdx = 0; st.score = 0; st.answered = false;
+        ['mc','blank','mock','wrong'].forEach(x => $('ca-tab-' + x).classList.toggle('active', x === m));
+        renderQ();
+      }
+
+      function renderPaywall() {
+        $('ca-quiz-box').innerHTML = `
+          <div style="text-align:center;">
+            <div style="display:flex;justify-content:center;margin-bottom:8px;">${turtleImgHtml('wow', 72, '유료회원 안내 캐릭터')}</div>
+            <div style="font-size:16px;font-weight:900;margin-bottom:6px;">26문제 이 후 부터는 유료회원에게 제공된다</div>
+            <div style="font-size:12px;color:var(--ca-muted);">무료 체험 25문제를 완료하셨습니다. 전체 920문제+ 및 2P 심층 해설은 유료회원에게 제공됩니다.</div>
+            <div class="ca-plan-grid">
+              <div class="ca-plan-card"><div style="font-weight:800;">월간 이용권</div><div style="font-size:17px;font-weight:900;color:var(--ca-accent);margin:6px 0;">5,500원</div><button type="button" class="ca-btn ca-btn-primary" style="padding:8px;font-size:12px;" onclick="GosiApp.buyPlan('월간 5,500원')">월간 가입</button></div>
+              <div class="ca-plan-card"><div style="font-weight:800;">연간(10% 할인)</div><div style="font-size:17px;font-weight:900;color:#b45309;margin:6px 0;">59,400원</div><button type="button" class="ca-btn ca-btn-primary" style="padding:8px;font-size:12px;" onclick="GosiApp.buyPlan('연간 59,400원')">연간 가입</button></div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buyPlan(label) { st.isPaid = true; alert(`${label} 적용 완료! 26번 이후 전 문항이 열렸습니다.`); renderQ(); }
+
+      function getCurrentQuestionObj() {
+        if (st.mode === 'wrong') {
+          const wList = load('wrong_' + st.certName, []);
+          return { total: wList.length, q: wList.length ? wList[st.qIdx % wList.length] : null };
+        }
+        const total = st.mode === 'mock' ? 60 : 920;
+        const offset = st.mode === 'mock' ? (st.qIdx * 7 + 3) : (st.mode === 'blank' ? (st.qIdx * 3 + 1) : st.qIdx);
+        const q = getQuestionSafely(st.certName, offset, total);
+        return { total, q };
+      }
+
+      function renderQ() {
+        if (!st.isPaid && st.mode !== 'wrong' && st.qIdx >= 25) { renderPaywall(); return; }
+        const { total, q } = getCurrentQuestionObj();
+        if (!q) {
+          $('ca-quiz-box').innerHTML = '<div class="ca-empty">오답노트가 비어 있습니다. 문제를 풀고 틀린 문제를 복습해 보세요!</div>';
+          return;
+        }
+        st.answered = false;
+        const modeTag = st.mode === 'mock' ? ' · 실전모의고사(60제)' : (st.mode === 'blank' ? ' · 빈칸퀴즈' : '');
+        const bodyHtml = st.mode === 'blank'
+          ? `
+            <input type="text" id="ca-blank-ans" class="ca-blank-input" placeholder="정답 키워드를 입력하세요" onkeydown="if(event.key==='Enter') GosiApp.checkBlank()" />
+            <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.checkBlank()">정답 확인</button>
+          `
+          : `
+            <div class="ca-options">${q.options.map((o, i) => `<button type="button" class="ca-option-btn" id="ca-o-${i}" onclick="GosiApp.pickOpt(${i})">${i+1}. ${esc(o)}</button>`).join('')}</div>
+          `;
+        $('ca-quiz-box').innerHTML = `
+          <div class="ca-quiz-progress"><span>문제 ${(st.qIdx % total) + 1} / ${total}${modeTag}</span><span>정답 ${st.score}</span></div>
+          <span class="ca-year-badge">${esc(q.year)}</span>
+          <div class="ca-quiz-question">${esc(st.mode === 'blank' ? q.blankQ : q.q)}</div>
+          ${bodyHtml}
+          <div id="ca-fb" class="ca-feedback"></div>
+          <div id="ca-nw" class="ca-next-wrap"><button type="button" class="ca-btn ca-btn-outline" onclick="GosiApp.nextQ()">다음 문제 (무한 연속 학습) ▶</button></div>
+        `;
+      }
+
+      function applyResult(q, ok) {
+        if (!ok) {
+          const w = load('wrong_' + st.certName, []);
+          w.unshift(q); save('wrong_' + st.certName, w.slice(0, 200));
+          st.wrongStreak++; st.correctStreak = 0;
+          if (st.wrongStreak % 5 === 0) st.coins = Math.max(0, st.coins - 1);
+        } else {
+          st.score++; st.correctStreak++; st.wrongStreak = 0;
+          if (st.correctStreak % 10 === 0) st.coins += 1;
+        }
+        updateCoins();
+        const stats = load('stats', { ok: 0, sec: 0, pts: 0 });
+        if (ok) { stats.ok++; stats.pts += 10; }
+        stats.sec += 25; save('stats', stats);
+
+        const fb = $('ca-fb');
+        if (fb) {
+          fb.innerHTML = buildExplanationSafely(q, ok);
+          fb.classList.add('show');
+        }
+        if ($('ca-nw')) $('ca-nw').classList.add('show');
+      }
+
+      function pickOpt(i) {
+        if (st.answered) return;
+        st.answered = true;
+        const { q } = getCurrentQuestionObj();
+        if (!q) return;
+        const ok = i === q.ans;
+        if ($('ca-o-' + i)) $('ca-o-' + i).classList.add(ok ? 'correct' : 'wrong');
+        if (!ok && $('ca-o-' + q.ans)) $('ca-o-' + q.ans).classList.add('correct');
+        applyResult(q, ok);
+      }
+
+      function checkBlank() {
+        if (st.answered) return;
+        const inp = $('ca-blank-ans');
+        const val = (inp?.value || '').trim();
+        if (!val) { alert('정답을 입력해 주세요.'); return; }
+        st.answered = true;
+        const { q } = getCurrentQuestionObj();
+        if (!q) return;
+        const normVal = val.replace(/\s+/g, '').toLowerCase();
+        const normAns = String(q.answerText || '').replace(/\s+/g, '').toLowerCase();
+        const optAns = String(q.options?.[q.ans] || '').replace(/\s+/g, '').toLowerCase();
+        const ok = (normAns && (normAns.includes(normVal) || normVal.includes(normAns))) ||
+                   (optAns && (optAns.includes(normVal) || normVal.includes(optAns)));
+        inp.disabled = true;
+        applyResult(q, ok);
+      }
+
+      function nextQ() { st.solvedCount++; st.qIdx++; renderQ(); }
+
+      function openRanking() {
+        const peers = [
+          { name: '합격불패거북', coins: 148 },
+          { name: '한국사마스터', coins: 132 },
+          { name: '공단NCS왕', coins: 119 },
+          { name: '새벽독서실', coins: 104 },
+          { name: '고전번역러', coins: 91 },
+          { name: '행정법만점', coins: 78 },
+          { name: '기출900제완독', coins: 64 },
+          { name: '전기기사합격', coins: 52 },
+          { name: '수능1등급도전', coins: 39 },
+          { name: '열공스타터', coins: 24 },
+          { name: `${st.user} (본인)`, coins: st.coins, isMe: true }
+        ].sort((a, b) => b.coins - a.coins);
+
+        const myRank = peers.findIndex(p => p.isMe) + 1;
+        const top10 = peers.slice(0, 10);
+        const maxCoins = Math.max(top10[0]?.coins || 1, 1);
+
+        $('ca-my-rank-banner').innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:11px;color:#1d4ed8;font-weight:800;">계정주인 · 본인 현재 순위</div>
+              <div style="font-size:16px;font-weight:900;color:#0b132b;">현재 ${myRank}위 · ${esc(st.user)}</div>
+            </div>
+            <div style="font-size:18px;font-weight:900;color:#d97706;">${st.coins} 코인</div>
+          </div>
+        `;
+
+        const rowsHtml = top10.map((p, idx) => {
+          const pct = Math.max(8, Math.round((p.coins / maxCoins) * 100));
+          const cls = `ca-rank-bar-card ${idx === 0 ? 'top1' : ''} ${p.isMe ? 'me' : ''}`;
+          return `
+            <div class="${cls}">
+              <div class="ca-rank-bar-top">
+                <span>${idx + 1}위 · ${esc(p.name)}</span>
+                <span style="color:#d97706;">${p.coins} 코인</span>
+              </div>
+              <div class="ca-rank-bar-track">
+                <div class="ca-rank-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const extraMeHtml = myRank > 10 ? `
+          <div class="ca-rank-bar-card me" style="margin-top:10px;">
+            <div class="ca-rank-bar-top">
+              <span>${myRank}위 · ${esc(st.user)} (본인 순위)</span>
+              <span style="color:#059669;">${st.coins} 코인</span>
+            </div>
+            <div class="ca-rank-bar-track">
+              <div class="ca-rank-bar-fill" style="width:${Math.max(8, Math.round((st.coins / maxCoins) * 100))}%;"></div>
+            </div>
+          </div>
+        ` : '';
+
+        $('ca-rank-list').innerHTML = rowsHtml + extraMeHtml;
+        renderChat();
+        showScreen('ca-screen-ranking');
+      }
+
+      function sendChat() {
+        const v = $('ca-chat-input').value.trim(); if (!v) return;
+        const m = load('chat', []); m.push(`${st.user}: ${v}`); save('chat', m);
+        $('ca-chat-input').value = ''; renderChat();
+      }
+      function renderChat() {
+        $('ca-chat-box').innerHTML = load('chat', ['방에 입장했습니다.']).map(x => `<div>${esc(x)}</div>`).join('');
+      }
+
+      const POST_CATEGORIES = ['자주묻는 질문', '독학하소연', '공부팁', '자격증 스터디모임', '자격증 애로사항', '합격수기', '스터디모임'];
+      const DEFAULT_FAQS = [
+        { q: 'Q1. 무료 문제 풀이는 몇 문제까지 가능한가요?', a: 'A. 모든 종목에서 1번~25번 문제까지 무료로 제공되며, 26문제 이 후 부터는 유료회원에게 제공됩니다.' },
+        { q: 'Q2. 기출문제와 한국사DB·고전번역원DB는 얼마나 수록되어 있나요?', a: 'A. 2015년 이후 기출문제가 전 종목 920문제 이상 수록되어 있으며, 국사편찬위원회 한국사데이터베이스 및 한국고전종합DB 원문 링크·2페이지 심층 해설이 함께 제공됩니다.' },
+        { q: 'Q3. 코인은 어떻게 모으고 기프티콘으로 교환하나요?', a: 'A. 기출 정답 10개당 +1코인, 댓글 3개당 +1코인, 틈이나면 미니게임 승리 시 +1코인이 적립되며, 기프티콘 교환소에서 600원~20,000원 이상 상품으로 교환할 수 있습니다.' },
+        { q: 'Q4. 환불 및 멤버십 해지는 어디서 확인하나요?', a: 'A. 게시판 및 학습 화면 최하단의 「결제 안내 및 환불규정·이용정책」에서 언제든 상세 기준을 확인하실 수 있습니다.' }
+      ];
+
+      function getAllUnifiedPosts() { return load('posts_unified', []); }
+
+      function openComm() { renderComm(); showScreen('ca-screen-comm'); }
+      function setCommView(view) {
+        st.commView = view;
+        ['feed', 'faq', 'vote', 'admin'].forEach(v => {
+          if ($('ca-util-' + v)) $('ca-util-' + v).classList.toggle('active', v === view);
+        });
+        renderComm();
+      }
+      function renderComm() {
+        if (st.commView === 'faq') {
+          $('ca-comm-panel').innerHTML = `
+            <div class="ca-quiz-card">
+              <div style="font-size:15px;font-weight:900;margin-bottom:10px;color:#0b132b;">❓ 자주묻는 질문 (FAQ)</div>
+              ${DEFAULT_FAQS.map(item => `
+                <div class="ca-post-card" style="background:#f8fafc;">
+                  <div style="font-weight:800;color:#1d4ed8;margin-bottom:4px;">${esc(item.q)}</div>
+                  <div style="font-size:13px;color:#334155;line-height:1.5;">${esc(item.a)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+        if (st.commView === 'vote') {
+          const v = load('vote', { a: 5, b: 8 });
+          $('ca-comm-panel').innerHTML = `<div class="ca-quiz-card"><div style="font-weight:800;margin-bottom:8px;">오늘 밤 공부 투표</div><button type="button" class="ca-option-btn" onclick="GosiApp.doVote('a')">기출 집중 (${v.a}표)</button><button type="button" class="ca-option-btn" style="margin-top:6px;" onclick="GosiApp.doVote('b')">오답 복습 (${v.b}표)</button></div>`;
+          return;
+        }
+        if (st.commView === 'admin') {
+          $('ca-comm-panel').innerHTML = `<div class="ca-quiz-card"><div style="font-weight:800;margin-bottom:6px;">🛠️ 개발자 관리방</div><div style="font-size:12px;">환불·불만 알림: 최근 문의 0건 · 코인/이용권 간편 관리 활성</div></div>`;
+          return;
+        }
+        const posts = getAllUnifiedPosts();
+        const catOptions = POST_CATEGORIES.map(c => `<option value="${esc(c)}">[${esc(c)}]</option>`).join('');
+        $('ca-comm-panel').innerHTML = `
+          <div class="ca-quiz-card">
+            <div class="ca-comm-compose-row">
+              <select id="ca-post-cat" class="ca-comm-cat-sel" aria-label="말머리 분류">${catOptions}</select>
+              <input type="text" id="ca-pt" class="ca-light-inp" style="margin-bottom:0;padding:10px 12px;" placeholder="제목을 입력하세요" />
+            </div>
+            <textarea id="ca-pb" class="ca-textarea" placeholder="내용 입력"></textarea>
+            <button type="button" class="ca-btn ca-btn-primary" onclick="GosiApp.addPost()">글 등록</button>
+          </div>
+          ${posts.length === 0 ? '<div class="ca-empty">아직 등록된 글이 없습니다. 첫 글을 남겨보세요!</div>' : posts.map((p, idx) => `
+            <div class="ca-post-card">
+              <div class="ca-post-title">
+                <span class="ca-post-prefix">[${esc(p.cat || '일반')}]</span>
+                <span>${esc(p.t)}</span>
+              </div>
+              <div class="ca-post-body">${esc(p.b)}</div>
+              ${(p.replies || []).map(r => `<div style="font-size:12px;background:#f8fafc;padding:5px 8px;border-radius:6px;margin-bottom:4px;">💬 ${esc(r)}</div>`).join('')}
+              <div style="display:flex;gap:6px;"><input type="text" id="ca-rep-${idx}" class="ca-light-inp" style="margin-bottom:0;padding:7px;font-size:12px;" placeholder="댓글 입력" /><button type="button" class="ca-icon-btn" style="background:var(--ca-accent);" onclick="GosiApp.addReply(${idx})">댓글</button></div>
+            </div>
+          `).join('')}
+        `;
+      }
+      function doVote(k) { const v = load('vote', { a: 5, b: 8 }); v[k]++; save('vote', v); renderComm(); }
+      function addPost() {
+        const cat = $('ca-post-cat').value;
+        const t = $('ca-pt').value.trim();
+        const b = $('ca-pb').value.trim();
+        if (!t || !b) return;
+        const arr = getAllUnifiedPosts();
+        arr.unshift({ cat, t, b, replies: [] });
+        save('posts_unified', arr);
+        renderComm();
+      }
+      function addReply(idx) {
+        const txt = $('ca-rep-' + idx).value.trim(); if (!txt) return;
+        const arr = getAllUnifiedPosts();
+        arr[idx].replies.push(txt);
+        save('posts_unified', arr);
+        const rc = load('reply_cnt', 0) + 1; save('reply_cnt', rc);
+        if (rc % 3 === 0) { st.coins += 1; updateCoins(); alert('댓글 3개당 코인 +1개 획득!'); }
+        renderComm();
+      }
+
+      function openMyRoom() {
+        $('ca-room-mini-turtle').innerHTML = turtleImgHtml('one', 36, '내 공부방 미니 캐릭터');
+        st.roomDrawer = '';
+        $('ca-room-drawer').style.display = 'none';
+        $('ca-notebook-pad').value = load('notebook_pad', '');
+        $('ca-postit-day-tag').textContent = `${st.day}일`;
+        $('ca-postit-note').value = load('notes', {})[st.day] || '';
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const attended = load('attend_' + todayStr, false);
+        $('ca-attend-btn').textContent = attended ? '✅ 출석완료' : '✅ 출석체크';
+        showScreen('ca-screen-myroom');
+      }
+
+      function doAttendance() {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (load('attend_' + todayStr, false)) {
+          alert('오늘 출석체크가 이미 완료되었습니다!');
+          return;
+        }
+        save('attend_' + todayStr, true);
+        st.coins += 1;
+        updateCoins();
+        $('ca-attend-btn').textContent = '✅ 출석완료';
+        alert('출석체크 완료! 보너스 +1코인이 적립되었습니다.');
+      }
+
+      function toggleRoomDrawer(kind) {
+        const box = $('ca-room-drawer');
+        if (st.roomDrawer === kind && box.style.display !== 'none') {
+          box.style.display = 'none';
+          st.roomDrawer = '';
+          return;
+        }
+        st.roomDrawer = kind;
+        box.style.display = 'block';
+        if (kind === 'cal') {
+          box.innerHTML = `
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📅 학습 달력 (날짜 선택 후 포스트잇 부착)</div>
+            <div class="ca-cal-grid">${Array.from({length:14}, (_,i) => `<div class="ca-cal-day ${i+15===st.day?'active':''}" onclick="GosiApp.pickDay(${i+15})">${i+15}일</div>`).join('')}</div>
+          `;
+        } else if (kind === 'postit') {
+          const notes = load('notes', {});
+          const keys = Object.keys(notes).filter(k => notes[k]);
+          box.innerHTML = `
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📌 부착된 포스트잇 모아보기</div>
+            ${keys.length ? keys.map(k => `<div class="ca-cute-postit" style="margin-top:6px;"><strong>${k}일:</strong> ${esc(notes[k])}</div>`).join('') : '<div style="font-size:12px;color:#64748b;">저장된 포스트잇이 없습니다. 아래 연습장 포스트잇에 메모를 붙여보세요!</div>'}
+          `;
+        } else if (kind === 'stats') {
+          const s = load('stats', { ok: 0, sec: 0, pts: 0 });
+          box.innerHTML = `
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;">⏱️ 누적 점수 · 공부 시간 현황</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12px;font-weight:800;">
+              <div class="ca-post-card" style="margin-bottom:0;">누적 정답: ${s.ok}문제</div>
+              <div class="ca-post-card" style="margin-bottom:0;">학습 시간: ${Math.floor(s.sec/60)}분 ${s.sec%60}초</div>
+              <div class="ca-post-card" style="margin-bottom:0;">누적 점수: ${s.pts}점</div>
+              <div class="ca-post-card" style="margin-bottom:0;">보유 코인: ${st.coins}코인</div>
+            </div>
+          `;
+        } else if (kind === 'wrong') {
+          box.innerHTML = `
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">❌ 오답 복습 바로가기</div>
+            <div style="font-size:12px;color:#334155;margin-bottom:8px;">학습 화면의 [오답노트] 탭에서 틀린 문제와 2P 심층 해설을 즉시 복습할 수 있습니다.</div>
+            <button type="button" class="ca-btn ca-btn-primary" style="padding:9px;font-size:12px;" onclick="GosiApp.goCategories()">오답 복습하러 가기 ▶</button>
+          `;
+        } else if (kind === 'file') {
+          const files = load('files', []);
+          box.innerHTML = `
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📎 개인 학습 첨부파일</div>
+            <input type="file" class="ca-light-inp" style="margin-bottom:8px;" onchange="GosiApp.saveFile(event)" />
+            ${files.map(n => `<div style="font-size:12px;padding:4px 0;">📎 ${esc(n)}</div>`).join('')}
+          `;
+        }
+      }
+
+      function pickDay(d) {
+        st.day = d;
+        $('ca-postit-day-tag').textContent = `${d}일`;
+        $('ca-postit-note').value = load('notes', {})[d] || '';
+        toggleRoomDrawer('cal');
+      }
+      function saveNotebook() { save('notebook_pad', $('ca-notebook-pad').value); alert('연습장 필기가 저장되었습니다!'); }
+      function savePostit() {
+        const n = load('notes', {});
+        n[st.day] = $('ca-postit-note').value;
+        save('notes', n);
+        alert(`${st.day}일 귀여운 포스트잇이 부착되었습니다!`);
+      }
+      function saveFile(e) {
+        const f = e.target.files?.[0]; if (!f) return;
+        const list = load('files', []); list.unshift(f.name); save('files', list);
+        toggleRoomDrawer('file');
+      }
+
+      function openInvite() { renderInvites(); showScreen('ca-screen-invite'); }
+      function addInvite() {
+        const fid = $('ca-friend-id').value.trim(); if (!fid) return;
+        const list = load('invites', []); list.unshift({ fid, ok: false }); save('invites', list); $('ca-friend-id').value = ''; renderInvites();
+      }
+      function approveInv(i) {
+        const list = load('invites', []); list[i].ok = true; save('invites', list); renderInvites(); alert('1주일 이용권 증정 승인 완료!');
+      }
+      function renderInvites() {
+        $('ca-invite-list').innerHTML = load('invites', []).map((x, i) => `
+          <div class="ca-post-card" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>친구 ID: <strong>${esc(x.fid)}</strong> (${x.ok ? '1주일 이용권 증정됨' : '승인 대기'})</span>
+            ${x.ok ? '' : `<button type="button" class="ca-icon-btn" style="background:#059669;" onclick="GosiApp.approveInv(${i})">개발자 승인</button>`}
+          </div>
+        `).join('');
+      }
+
+      function makeGiftPhotoData(bg1, bg2, emoji, title, won) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="320" height="180" rx="16" fill="url(#g)"/><circle cx="270" cy="40" r="55" fill="#ffffff" opacity="0.14"/><text x="36" y="96" font-size="54">${emoji}</text><text x="115" y="78" fill="#ffffff" font-size="18" font-weight="900" font-family="sans-serif">${title}</text><text x="115" y="106" fill="#fef08a" font-size="16" font-weight="800" font-family="sans-serif">${won} 모바일 교환권</text><rect x="115" y="120" width="120" height="22" rx="11" fill="rgba(0,0,0,0.28)"/><text x="175" y="135" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="sans-serif">전국 매장 즉시 사용</text></svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function openShop() {
+        const items = [
+          { name: '츄파춥스·초코바 교환권', won: '600원', coins: 6, img: makeGiftPhotoData('#ec4899', '#be185d', '🍭', '달콤 간식권', '600원') },
+          { name: '편의점 컵라면·삼각김밥권', won: '2,000원', coins: 20, img: makeGiftPhotoData('#0284c7', '#1e3a8a', '🍙', '편의점 간식세트', '2,000원') },
+          { name: '아이스 아메리카노 Tall', won: '4,500원', coins: 45, img: makeGiftPhotoData('#78350f', '#451a03', '☕', '프리미엄 커피', '4,500원') },
+          { name: '베이커리 케이크·빵 상품권', won: '10,000원', coins: 100, img: makeGiftPhotoData('#d97706', '#92400e', '🥐', '베이커리 상품권', '10,000원') },
+          { name: '수제버거 풀세트 교환권', won: '12,000원', coins: 120, img: makeGiftPhotoData('#dc2626', '#7f1d1d', '🍔', '버거 세트권', '12,000원') },
+          { name: '황금올리브 치킨+콜라 세트', won: '23,000원', coins: 230, img: makeGiftPhotoData('#ea580c', '#9a3412', '🍗', '치킨 외식상품권', '23,000원') }
+        ];
+        $('ca-shop-grid').innerHTML = items.map(it => `
+          <div class="ca-shop-card">
+            <img class="ca-shop-photo" src="${it.img}" alt="${esc(it.name)}" />
+            <div style="font-weight:800;font-size:13.5px;">${esc(it.name)}</div>
+            <div class="ca-shop-won">정가 ${it.won}</div>
+            <div class="ca-shop-price">${it.coins} 코인</div>
+            <button type="button" class="ca-btn ca-btn-primary" style="padding:8px;font-size:12px;" onclick="GosiApp.buyShop('${esc(it.name)} (${it.won})',${it.coins})">교환하기</button>
+          </div>
+        `).join('');
+        showScreen('ca-screen-shop');
+      }
+      function buyShop(n, p) {
+        if (st.coins < p) { alert(`코인이 부족합니다. (필요: ${p}코인 / 보유: ${st.coins}코인)`); return; }
+        st.coins -= p; updateCoins();
+        const h = load('shop_h', []); h.unshift(`🎁 ${n} 교환 완료 (-${p} 코인)`); save('shop_h', h);
+        $('ca-shop-hist').innerHTML = h.map(x => `<div class="ca-post-card">${esc(x)}</div>`).join('');
+      }
+
+      let gameQuizCursor = 0;
+      function getSafeGameQ() {
+        gameQuizCursor++;
+        return getQuestionSafely(st.certName || '정보처리기사', gameQuizCursor * 5 + Math.floor(Math.random() * 5), 920);
+      }
+
+      const SoundFX = (() => {
+        let ctx = null;
+        function play(type) {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!ctx) ctx = new AudioCtx();
+            if (ctx.state === 'suspended') ctx.resume();
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if (type === 'flip') {
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(320, now);
+              osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+              gain.gain.setValueAtTime(0.12, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+              osc.start(now); osc.stop(now + 0.09);
+            } else if (type === 'wood') {
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(210, now);
+              osc.frequency.exponentialRampToValueAtTime(95, now + 0.07);
+              gain.gain.setValueAtTime(0.14, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+              osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'train') {
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(440, now);
+              osc.frequency.setValueAtTime(554, now + 0.08);
+              gain.gain.setValueAtTime(0.1, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              osc.start(now); osc.stop(now + 0.18);
+            } else if (type === 'crash') {
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(160, now);
+              osc.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+              gain.gain.setValueAtTime(0.22, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+              osc.start(now); osc.stop(now + 0.46);
+            } else if (type === 'win') {
+              [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                const o = ctx.createOscillator();
+                const g = ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                g.gain.setValueAtTime(0.14, now + idx * 0.08);
+                g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+                o.connect(g); g.connect(ctx.destination);
+                o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.22);
+              });
+            }
+          } catch (e) {}
+        }
+        return { play };
+      })();
+
+      let rg = {
+        mode: 'card',
+        rafId: 0,
+        lastTs: 0,
+        isOver: false,
+        win: false,
+        bannerText: '',
+        qObj: null,
+        qSolved: false,
+        showQuiz: false,
+        particles: [],
+        cards: [],
+        flipQueue: [],
+        lockCard: false,
+        timeLeft: 45,
+        yutSticks: [0, 1, 0, 1],
+        yutAnim: 0,
+        yutResultLabel: '🐢 내 턴: 윷을 던지세요!',
+        yutPhase: 'turtle',
+        yutTimer: null,
+        turtleIdx: 0,
+        rabbitIdx: 0,
+        turtleVisIdx: 0,
+        rabbitVisIdx: 0,
+        turtleJump: 0,
+        rabbitJump: 0,
+        turnLock: false,
+        grid: [],
+        trainR: 0,
+        trainC: 0,
+        trainVisX: 0,
+        trainVisY: 0,
+        goalR: 6,
+        goalC: 8,
+        smoke: [],
+        movesLeft: 28,
+        blocks: [],
+        wobbleAngle: 0,
+        wobbleVel: 0,
+        stability: 100,
+        extractedCount: 0,
+        collapsed: false
+      };
+
+      function clearYutTimer() {
+        if (rg.yutTimer) {
+          clearTimeout(rg.yutTimer);
+          rg.yutTimer = null;
+        }
+      }
+
+      function stopRealGame() {
+        clearYutTimer();
+        if (rg.rafId) {
+          cancelAnimationFrame(rg.rafId);
+          rg.rafId = 0;
+        }
+      }
+
+      function spawnParticles(x, y, colors, count = 24) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+          const spd = 60 + Math.random() * 170;
+          rg.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.9 + Math.random() * 0.4,
+            maxLife: 1.2,
+            size: 3 + Math.random() * 4,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      function settleRealGame(win, msg) {
+        if (rg.isOver) return;
+        clearYutTimer();
+        rg.isOver = true;
+        rg.win = win;
+        rg.bannerText = msg;
+        if (win) {
+          st.coins += 1;
+          SoundFX.play('win');
+          spawnParticles(180, 140, ['#fde047', '#34d399', '#60a5fa', '#f472b6'], 40);
+        } else {
+          st.coins = Math.max(0, st.coins - 1);
+          SoundFX.play('crash');
+        }
+        updateCoins();
+        updateGameHud();
+      }
+
+      function initRealGameData(mode) {
+        stopRealGame();
+        rg.mode = mode;
+        rg.lastTs = performance.now();
+        rg.isOver = false;
+        rg.win = false;
+        rg.bannerText = '';
+        rg.qObj = getSafeGameQ();
+        rg.qSolved = false;
+        rg.showQuiz = false;
+        rg.particles = [];
+
+        if (mode === 'card') {
+          const pairs = [
+            { icon: '⚖️', label: '헌법', col: '#2563eb' },
+            { icon: '📜', label: '한국사', col: '#d97706' },
+            { icon: '🏛️', label: '행정학', col: '#7c3aed' },
+            { icon: '⚙️', label: 'NCS', col: '#059669' },
+            { icon: '📐', label: '구조역학', col: '#dc2626' },
+            { icon: '📚', label: '고전DB', col: '#0891b2' }
+          ];
+          const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+          rg.cards = deck.map((item, i) => ({
+            id: i,
+            icon: item.icon,
+            label: item.label,
+            col: item.col,
+            flipProg: 0,
+            targetFlip: 0,
+            matched: false,
+            hitRect: null
+          }));
+          rg.flipQueue = [];
+          rg.lockCard = false;
+          rg.timeLeft = 45;
+        } else if (mode === 'yut') {
+          rg.yutSticks = [0, 1, 0, 1];
+          rg.yutAnim = 0;
+          rg.yutResultLabel = '🐢 내 턴: 윷 던지기 버튼을 누르세요!';
+          rg.yutPhase = 'turtle';
+          rg.turtleIdx = 0;
+          rg.rabbitIdx = 0;
+          rg.turtleVisIdx = 0;
+          rg.rabbitVisIdx = 0;
+          rg.turtleJump = 0;
+          rg.rabbitJump = 0;
+          rg.turnLock = false;
+        } else if (mode === 'maze') {
+          rg.grid = [
+            [0,0,1,0,0,0,1,0,0],
+            [1,0,1,0,1,0,1,0,1],
+            [0,0,0,0,1,0,0,0,0],
+            [0,1,1,1,1,1,1,1,0],
+            [0,0,0,0,0,0,0,1,0],
+            [1,1,1,0,1,1,0,1,0],
+            [0,0,0,0,1,0,0,0,0]
+          ];
+          rg.trainR = 0;
+          rg.trainC = 0;
+          rg.trainVisX = 0;
+          rg.trainVisY = 0;
+          rg.goalR = 6;
+          rg.goalC = 8;
+          rg.smoke = [];
+          rg.movesLeft = 28;
+        } else if (mode === 'jenga') {
+          rg.blocks = [];
+          for (let layer = 0; layer < 8; layer++) {
+            for (let slot = 0; slot < 3; slot++) {
+              rg.blocks.push({
+                id: layer * 3 + slot,
+                layer,
+                slot,
+                pulled: false,
+                pullAnim: 0,
+                fallX: 0,
+                fallY: 0,
+                fallRot: 0,
+                vx: (Math.random() - 0.5) * 180,
+                vy: 0,
+                vrot: (Math.random() - 0.5) * 5,
+                danger: (layer < 5 && slot === 1),
+                hitPoly: null
+              });
+            }
+          }
+          rg.wobbleAngle = 0;
+          rg.wobbleVel = 0;
+          rg.stability = 100;
+          rg.extractedCount = 0;
+          rg.collapsed = false;
+        }
+      }
+
+      function openGames() {
+        selectRealGame('card');
+        showScreen('ca-screen-games');
+      }
+
+      function selectRealGame(mode) {
+        ['card', 'yut', 'maze', 'jenga'].forEach(k => {
+          if ($('ca-gtab-' + k)) $('ca-gtab-' + k).classList.toggle('active', k === mode);
+        });
+        initRealGameData(mode);
+        mountRealGameShell();
+        startRealGameLoop();
+      }
+
+      function renderGameQuizDrawerContent() {
+        const d = $('ca-rg-qdrawer');
+        if (!d) return;
+        const q = rg.qObj || getSafeGameQ();
+        d.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-weight:800;color:#fde047;">📘 기출 보너스 미션 (${esc(q.year)})</span>
+            <button type="button" style="background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;" onclick="GosiApp.nextRealGameQuiz()">다음 문제 ▶</button>
+          </div>
+          <div style="margin-bottom:6px;line-height:1.45;color:#f8fafc;">${esc(q.q)}</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            ${q.options.map((o, i) => `
+              <button type="button" id="ca-rg-qopt-${i}"
+                style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:7px;font-size:11px;text-align:left;cursor:pointer;"
+                onclick="GosiApp.solveRealGameQuiz(${i})">${i+1}. ${esc(String(o).slice(0, 22))}</button>
+            `).join('')}
+          </div>
+          <div id="ca-rg-qfb" style="margin-top:6px;font-size:11px;line-height:1.45;"></div>
+        `;
+      }
+
+      function nextRealGameQuiz() {
+        rg.qObj = getSafeGameQ();
+        rg.qSolved = false;
+        renderGameQuizDrawerContent();
+      }
+
+      function mountRealGameShell() {
+        const area = $('ca-game-area');
+        if (!area) return;
+
+        let bottomControls = '';
+        if (rg.mode === 'yut') {
+          bottomControls = `
+            <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:10px;">
+              <button type="button" id="ca-yut-throw-btn" class="ca-btn ca-btn-primary" style="margin-top:0;padding:11px;font-size:13px;" onclick="GosiApp.playYutTurn()">🥢 거북이 윷 던지기</button>
+              <button type="button" class="ca-btn ca-btn-admin" style="margin-top:0;padding:11px;font-size:12px;" onclick="GosiApp.toggleGameQuiz()">📘 기출 부스트</button>
+            </div>
+          `;
+        } else if (rg.mode === 'maze') {
+          bottomControls = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+              <div class="ca-game-dpad" style="margin-top:0;">
+                <div></div>
+                <button type="button" class="ca-dpad-btn" onclick="GosiApp.stepMaze(-1,0)">▲</button>
+                <div></div>
+                <button type="button" class="ca-dpad-btn" onclick="GosiApp.stepMaze(0,-1)">◀</button>
+                <button type="button" class="ca-dpad-btn" onclick="GosiApp.stepMaze(1,0)">▼</button>
+                <button type="button" class="ca-dpad-btn" onclick="GosiApp.stepMaze(0,1)">▶</button>
+              </div>
+              <button type="button" class="ca-btn ca-btn-admin" style="width:auto;margin-top:0;padding:12px;font-size:12px;" onclick="GosiApp.toggleGameQuiz()">📘 기출 연료(+8칸)</button>
+            </div>
+          `;
+        } else {
+          bottomControls = `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+              <button type="button" class="ca-btn ca-btn-admin" style="margin-top:0;padding:10px;font-size:12px;" onclick="GosiApp.toggleGameQuiz()">📘 기출 힌트·보너스</button>
+              <button type="button" class="ca-btn ca-btn-primary" style="margin-top:0;padding:10px;font-size:12px;background:linear-gradient(135deg,#10b981,#059669);" onclick="GosiApp.selectRealGame('${rg.mode}')">🔄 새 게임 시작</button>
+            </div>
+          `;
+        }
+
+        area.innerHTML = `
+          <div class="ca-game-shell">
+            <div class="ca-game-hud" id="ca-rg-hud"></div>
+            <div class="ca-game-canvas-wrap">
+              <canvas id="ca-real-game-canvas"></canvas>
+            </div>
+            ${bottomControls}
+            <div id="ca-rg-qdrawer" class="ca-game-qdrawer" style="display:none;"></div>
+          </div>
+        `;
+
+        renderGameQuizDrawerContent();
+        bindCanvasInput();
+        updateGameHud();
+      }
+
+      function updateGameHud() {
+        const hud = $('ca-rg-hud');
+        if (!hud) return;
+        let leftTxt = '', rightTxt = '';
+        if (rg.mode === 'card') {
+          const matchedPairs = rg.cards.filter(c => c.matched).length / 2;
+          leftTxt = `🃏 매칭: ${matchedPairs} / 6쌍`;
+          rightTxt = `⏱️ 남은시간: ${Math.ceil(rg.timeLeft)}초`;
+        } else if (rg.mode === 'yut') {
+          leftTxt = `🐢 ${rg.turtleIdx}/20칸 · 🐇 ${rg.rabbitIdx}/20칸`;
+          rightTxt = rg.yutResultLabel;
+          const throwBtn = $('ca-yut-throw-btn');
+          if (throwBtn) {
+            throwBtn.disabled = rg.turnLock || rg.isOver;
+            throwBtn.textContent = rg.turnLock ? '🐇 토끼 턴 진행 중...' : '🥢 거북이 윷 던지기';
+          }
+        } else if (rg.mode === 'maze') {
+          leftTxt = `🚂 종착역까지 남은 연료: ${rg.movesLeft}칸`;
+          rightTxt = `🎯 우측 하단 🏆 도착`;
+        } else if (rg.mode === 'jenga') {
+          leftTxt = `🧱 추출: ${rg.extractedCount} / 5개`;
+          rightTxt = `⚖️ 탑 균형도: ${Math.max(0, Math.round(rg.stability))}%`;
+        }
+        hud.innerHTML = `<span>${leftTxt}</span><span style="color:#fde047;">${rightTxt}</span>`;
+      }
+
+      function toggleGameQuiz() {
+        rg.showQuiz = !rg.showQuiz;
+        const d = $('ca-rg-qdrawer');
+        if (d) {
+          d.style.display = rg.showQuiz ? 'block' : 'none';
+          if (rg.showQuiz && rg.qSolved) nextRealGameQuiz();
+        }
+      }
+
+      function solveRealGameQuiz(idx) {
+        if (rg.qSolved) return;
+        rg.qSolved = true;
+        const ok = idx === rg.qObj.ans;
+        for (let i = 0; i < 4; i++) {
+          const btn = $('ca-rg-qopt-' + i);
+          if (!btn) continue;
+          btn.disabled = true;
+          if (i === rg.qObj.ans) btn.style.background = 'rgba(16,185,129,0.55)';
+          else if (i === idx) btn.style.background = 'rgba(239,68,68,0.55)';
+        }
+        let bonusMsg = '';
+        if (ok) {
+          SoundFX.play('win');
+          if (rg.mode === 'card') {
+            rg.timeLeft += 12;
+            const un = rg.cards.filter(c => !c.matched);
+            if (un.length >= 2) {
+              const first = un[0];
+              const pair = un.find(c => c.id !== first.id && c.label === first.label);
+              if (pair) {
+                first.matched = pair.matched = true;
+                first.targetFlip = pair.targetFlip = 1;
+              }
+            }
+            bonusMsg = '⭕ 정답! 시간 +12초 & 카드 1쌍 자동 매칭!';
+          } else if (rg.mode === 'yut') {
+            rg.turtleIdx = Math.min(20, rg.turtleIdx + 4);
+            rg.turtleJump = 1;
+            rg.yutResultLabel = '🐢 기출 정답! 거북이 +4칸 부스트!';
+            bonusMsg = '⭕ 정답! 거북이 +4칸 즉시 전진!';
+            if (rg.turtleIdx >= 20) settleRealGame(true, '기출 부스트로 거북이가 결승선을 통과했습니다!');
+          } else if (rg.mode === 'maze') {
+            rg.movesLeft += 8;
+            bonusMsg = '⭕ 정답! 열차 연료 +8칸 충전!';
+          } else if (rg.mode === 'jenga') {
+            rg.stability = Math.min(100, rg.stability + 25);
+            rg.wobbleVel *= 0.2;
+            bonusMsg = '⭕ 정답! 젠가 탑 균형도 +25% 회복!';
+          }
+        } else {
+          SoundFX.play('crash');
+          bonusMsg = `❌ 오답! 정답은 ${rg.qObj.ans + 1}번입니다.`;
+          if (rg.mode === 'jenga') {
+            rg.stability -= 20;
+            rg.wobbleVel += 1.6;
+          }
+        }
+        const qfb = $('ca-rg-qfb');
+        if (qfb) {
+          qfb.innerHTML = `
+            <div style="color:${ok ? '#6ee7b7' : '#fca5a5'};font-weight:800;margin-bottom:6px;">${bonusMsg}</div>
+            <button type="button" class="ca-btn ca-btn-primary" style="margin-top:0;padding:8px;font-size:12px;" onclick="GosiApp.nextRealGameQuiz()">다음 기출 문제 풀기 ▶</button>
+          `;
+        }
+        updateGameHud();
+      }
+
+      function handleCardTap(px, py) {
+        if (rg.isOver || rg.lockCard) return;
+        for (const c of rg.cards) {
+          if (c.matched || c.targetFlip === 1 || !c.hitRect) continue;
+          const r = c.hitRect;
+          if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+            SoundFX.play('flip');
+            c.targetFlip = 1;
+            rg.flipQueue.push(c);
+            if (rg.flipQueue.length === 2) {
+              rg.lockCard = true;
+              const [a, b] = rg.flipQueue;
+              if (a.label === b.label) {
+                setTimeout(() => {
+                  a.matched = b.matched = true;
+                  rg.flipQueue = [];
+                  rg.lockCard = false;
+                  SoundFX.play('win');
+                  if (a.hitRect) spawnParticles(a.hitRect.x + a.hitRect.w / 2, a.hitRect.y + a.hitRect.h / 2, ['#fde047', '#34d399'], 16);
+                  updateGameHud();
+                  if (rg.cards.every(x => x.matched)) {
+                    settleRealGame(true, '3D 기출 카드 6쌍을 모두 맞췄습니다! (+1코인)');
+                  }
+                }, 260);
+              } else {
+                setTimeout(() => {
+                  a.targetFlip = 0;
+                  b.targetFlip = 0;
+                  rg.flipQueue = [];
+                  rg.lockCard = false;
+                }, 550);
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      function playYutTurn() {
+        if (rg.isOver || rg.turnLock || rg.yutPhase !== 'turtle') return;
+        clearYutTimer();
+        rg.turnLock = true;
+        rg.yutPhase = 'turtle_moving';
+        rg.yutAnim = 1.0;
+        SoundFX.play('wood');
+
+        rg.yutSticks = [0, 1, 2, 3].map(() => (Math.random() < 0.55 ? 1 : 0));
+        const flatCount = rg.yutSticks.reduce((a, b) => a + b, 0);
+        const table = [
+          { name: '모 (+5칸!)', step: 5 },
+          { name: '도 (+1칸)', step: 1 },
+          { name: '개 (+2칸)', step: 2 },
+          { name: '걸 (+3칸)', step: 3 },
+          { name: '윷 (+4칸!)', step: 4 }
+        ];
+        const res = table[flatCount];
+        rg.yutResultLabel = `🐢 거북이 ${res.name} 이동!`;
+        rg.turtleIdx = Math.min(20, rg.turtleIdx + res.step);
+        rg.turtleJump = 1;
+        updateGameHud();
+
+        if (rg.turtleIdx >= 20) {
+          rg.yutTimer = setTimeout(() => {
+            settleRealGame(true, '거북이가 20칸 윷판을 완주하여 우승했습니다! (+1코인)');
+          }, 550);
+          return;
+        }
+
+        rg.yutTimer = setTimeout(() => {
+          if (rg.isOver || rg.mode !== 'yut') return;
+          rg.yutPhase = 'rabbit_moving';
+          rg.yutAnim = 0.85;
+          rg.yutSticks = [0, 1, 2, 3].map(() => (Math.random() < 0.5 ? 1 : 0));
+          const rabStep = [1, 2, 2, 3][Math.floor(Math.random() * 4)];
+          rg.yutResultLabel = `🐇 토끼 +${rabStep}칸 추격!`;
+          rg.rabbitIdx = Math.min(20, rg.rabbitIdx + rabStep);
+          rg.rabbitJump = 1;
+          SoundFX.play('wood');
+          updateGameHud();
+
+          if (rg.rabbitIdx >= 20) {
+            rg.yutTimer = setTimeout(() => {
+              settleRealGame(false, '토끼가 먼저 결승선에 도착했습니다! (-1코인)');
+            }, 550);
+          } else {
+            rg.yutTimer = setTimeout(() => {
+              if (rg.isOver || rg.mode !== 'yut') return;
+              rg.yutPhase = 'turtle';
+              rg.turnLock = false;
+              rg.yutResultLabel = '🐢 내 턴: 윷을 던지세요!';
+              updateGameHud();
+            }, 650);
+          }
+        }, 1050);
+      }
+
+      function stepMaze(dr, dc) {
+        if (rg.isOver || rg.mode !== 'maze') return;
+        const nr = rg.trainR + dr;
+        const nc = rg.trainC + dc;
+        if (nr < 0 || nr >= 7 || nc < 0 || nc >= 9) return;
+        if (rg.grid[nr][nc] === 1) {
+          SoundFX.play('wood');
+          return;
+        }
+        rg.trainR = nr;
+        rg.trainC = nc;
+        rg.movesLeft--;
+        SoundFX.play('train');
+        updateGameHud();
+
+        if (rg.trainR === rg.goalR && rg.trainC === rg.goalC) {
+          settleRealGame(true, '컬러풀 급행열차가 최종 종착역에 도착했습니다! (+1코인)');
+        } else if (rg.movesLeft <= 0) {
+          settleRealGame(false, '연료가 소진되어 종착역에 도달하지 못했습니다! (-1코인)');
+        }
+      }
+
+      function handleJengaTap(px, py) {
+        if (rg.isOver || rg.collapsed) return;
+        for (let i = rg.blocks.length - 1; i >= 0; i--) {
+          const b = rg.blocks[i];
+          if (b.pulled || !b.hitPoly) continue;
+          const p = b.hitPoly;
+          if (px >= p.minX && px <= p.maxX && py >= p.minY && py <= p.maxY) {
+            b.pulled = true;
+            SoundFX.play('wood');
+            rg.extractedCount++;
+
+            const remainInLayer = rg.blocks.filter(x => x.layer === b.layer && !x.pulled).length;
+            const risk = (remainInLayer === 0 ? 48 : (b.danger ? 24 : 13)) + Math.random() * 10;
+            rg.stability -= risk;
+            rg.wobbleVel += (b.slot === 0 ? -1.8 : (b.slot === 2 ? 1.8 : (Math.random() - 0.5) * 2.4));
+
+            if (rg.stability <= 0 || remainInLayer === 0) {
+              rg.collapsed = true;
+              setTimeout(() => settleRealGame(false, '무게중심이 무너져 3D 젠가 탑이 붕괴되었습니다! (-1코인)'), 500);
+            } else if (rg.extractedCount >= 5) {
+              settleRealGame(true, '3D 기출 젠가 5개 블록을 완벽하게 추출했습니다! (+1코인)');
+            }
+            updateGameHud();
+            break;
+          }
+        }
+      }
+
+      function bindCanvasInput() {
+        const cvs = $('ca-real-game-canvas');
+        if (!cvs) return;
+        let touchStartX = 0, touchStartY = 0;
+
+        cvs.addEventListener('pointerdown', e => {
+          const rect = cvs.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          touchStartX = px;
+          touchStartY = py;
+
+          if (rg.isOver) {
+            selectRealGame(rg.mode);
+            return;
+          }
+          if (rg.mode === 'card') handleCardTap(px, py);
+          else if (rg.mode === 'yut') playYutTurn();
+          else if (rg.mode === 'jenga') handleJengaTap(px, py);
+        });
+
+        cvs.addEventListener('pointerup', e => {
+          if (rg.mode !== 'maze' || rg.isOver) return;
+          const rect = cvs.getBoundingClientRect();
+          const dx = (e.clientX - rect.left) - touchStartX;
+          const dy = (e.clientY - rect.top) - touchStartY;
+          if (Math.hypot(dx, dy) < 18) return;
+          if (Math.abs(dx) > Math.abs(dy)) stepMaze(0, dx > 0 ? 1 : -1);
+          else stepMaze(dy > 0 ? 1 : -1, 0);
+        });
+      }
+
+      function startRealGameLoop() {
+        const cvs = $('ca-real-game-canvas');
+        if (!cvs) return;
+        const ctx = cvs.getContext('2d');
+
+        function frame(now) {
+          const dt = Math.min(0.05, (now - rg.lastTs) / 1000);
+          rg.lastTs = now;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cssW = cvs.clientWidth || 340;
+          const cssH = cvs.clientHeight || 330;
+          if (cvs.width !== Math.round(cssW * dpr) || cvs.height !== Math.round(cssH * dpr)) {
+            cvs.width = Math.round(cssW * dpr);
+            cvs.height = Math.round(cssH * dpr);
+          }
+          ctx.save();
+          ctx.scale(dpr, dpr);
+
+          const bg = ctx.createLinearGradient(0, 0, 0, cssH);
+          bg.addColorStop(0, '#09122b');
+          bg.addColorStop(1, '#162856');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, cssW, cssH);
+
+          if (rg.mode === 'card') renderCardCanvas(ctx, cssW, cssH, dt);
+          else if (rg.mode === 'yut') renderYutCanvas(ctx, cssW, cssH, dt);
+          else if (rg.mode === 'maze') renderMazeCanvas(ctx, cssW, cssH, dt);
+          else if (rg.mode === 'jenga') renderJengaCanvas(ctx, cssW, cssH, dt);
+
+          for (let i = rg.particles.length - 1; i >= 0; i--) {
+            const p = rg.particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 260 * dt;
+            p.life -= dt;
+            if (p.life <= 0) { rg.particles.splice(i, 1); continue; }
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          if (rg.isOver) {
+            ctx.fillStyle = 'rgba(6, 11, 25, 0.78)';
+            ctx.fillRect(0, 0, cssW, cssH);
+
+            ctx.fillStyle = rg.win ? '#fbbf24' : '#f87171';
+            ctx.font = '900 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(rg.win ? '🏆 STAGE CLEAR! (+1코인)' : '💥 GAME OVER (-1코인)', cssW / 2, cssH / 2 - 20);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 13px sans-serif';
+            ctx.fillText(rg.bannerText, cssW / 2, cssH / 2 + 12);
+
+            ctx.fillStyle = '#93c5fd';
+            ctx.font = '800 12px sans-serif';
+            ctx.fillText('화면을 터치하면 즉시 새 판이 시작됩니다', cssW / 2, cssH / 2 + 44);
+          }
+
+          ctx.restore();
+          rg.rafId = requestAnimationFrame(frame);
+        }
+        rg.rafId = requestAnimationFrame(frame);
+      }
+
+      function renderCardCanvas(ctx, w, h, dt) {
+        if (!rg.isOver) {
+          rg.timeLeft = Math.max(0, rg.timeLeft - dt);
+          if (Math.ceil(rg.timeLeft) !== Math.ceil(rg.timeLeft + dt)) updateGameHud();
+          if (rg.timeLeft <= 0) {
+            settleRealGame(false, '제한시간 45초가 종료되었습니다! (-1코인)');
+          }
+        }
+
+        const cols = 4, rows = 3, pad = 12, gap = 8;
+        const cw = (w - pad * 2 - gap * (cols - 1)) / cols;
+        const ch = (h - pad * 2 - gap * (rows - 1)) / rows;
+
+        rg.cards.forEach((c, idx) => {
+          c.flipProg += (c.targetFlip - c.flipProg) * Math.min(1, dt * 14);
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const x = pad + col * (cw + gap);
+          const y = pad + row * (ch + gap);
+          c.hitRect = { x, y, w: cw, h: ch };
+
+          const cx = x + cw / 2;
+          const cy = y + ch / 2;
+          const scaleX = Math.max(0.06, Math.abs(Math.cos(c.flipProg * Math.PI)));
+          const showFront = c.flipProg > 0.5;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(scaleX, 1 + Math.sin(c.flipProg * Math.PI) * 0.08);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          roundRect(ctx, -cw / 2 + 3, -ch / 2 + 5, cw, ch, 12);
+          ctx.fill();
+
+          if (!showFront) {
+            const g = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2);
+            g.addColorStop(0, '#3b82f6');
+            g.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = g;
+            roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 12);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('고시', 0, 0);
+          } else {
+            ctx.fillStyle = c.matched ? '#ecfdf5' : '#ffffff';
+            roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 12);
+            ctx.fill();
+            ctx.strokeStyle = c.matched ? '#10b981' : c.col;
+            ctx.lineWidth = c.matched ? 3 : 2;
+            ctx.stroke();
+
+            ctx.font = '26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(c.icon, 0, -10);
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '800 12px sans-serif';
+            ctx.fillText(c.label, 0, 18);
+          }
+          ctx.restore();
+        });
+      }
+
+      function renderYutCanvas(ctx, w, h, dt) {
+        if (rg.yutAnim > 0) rg.yutAnim = Math.max(0, rg.yutAnim - dt * 2.2);
+        if (rg.turtleJump > 0) rg.turtleJump = Math.max(0, rg.turtleJump - dt * 2.6);
+        if (rg.rabbitJump > 0) rg.rabbitJump = Math.max(0, rg.rabbitJump - dt * 2.6);
+
+        rg.turtleVisIdx += (rg.turtleIdx - rg.turtleVisIdx) * Math.min(1, dt * 10);
+        rg.rabbitVisIdx += (rg.rabbitIdx - rg.rabbitVisIdx) * Math.min(1, dt * 10);
+
+        const boardX = 16, boardY = 14, boardW = w * 0.62, boardH = h - 28;
+        const woodGrad = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
+        woodGrad.addColorStop(0, '#d97706');
+        woodGrad.addColorStop(1, '#92400e');
+        ctx.fillStyle = woodGrad;
+        roundRect(ctx, boardX, boardY, boardW, boardH, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const pts = [];
+        const pad = 22;
+        const left = boardX + pad, right = boardX + boardW - pad;
+        const top = boardY + pad, bot = boardY + boardH - pad;
+        for (let i = 0; i <= 5; i++) pts.push({ x: right, y: bot - ((bot - top) * i) / 5 });
+        for (let i = 1; i <= 5; i++) pts.push({ x: right - ((right - left) * i) / 5, y: top });
+        for (let i = 1; i <= 5; i++) pts.push({ x: left, y: top + ((bot - top) * i) / 5 });
+        for (let i = 1; i <= 5; i++) pts.push({ x: left + ((right - left) * i) / 5, y: bot });
+
+        ctx.strokeStyle = 'rgba(254, 243, 199, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(left, top); ctx.lineTo(right, bot);
+        ctx.moveTo(right, top); ctx.lineTo(left, bot);
+        ctx.stroke();
+
+        pts.forEach((pt, idx) => {
+          const isCorner = idx % 5 === 0;
+          ctx.fillStyle = idx === 20 ? '#fde047' : '#fef3c7';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, isCorner ? 9 : 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        function getInterpPt(visIdx) {
+          const clamped = Math.max(0, Math.min(20, visIdx));
+          const lo = Math.floor(clamped);
+          const hi = Math.min(20, lo + 1);
+          const frac = clamped - lo;
+          return {
+            x: pts[lo].x + (pts[hi].x - pts[lo].x) * frac,
+            y: pts[lo].y + (pts[hi].y - pts[lo].y) * frac
+          };
+        }
+
+        const tPt = getInterpPt(rg.turtleVisIdx);
+        const rPt = getInterpPt(rg.rabbitVisIdx);
+        const tBounce = Math.sin(rg.turtleJump * Math.PI) * 18;
+        const rBounce = Math.sin(rg.rabbitJump * Math.PI) * 18;
+
+        const isRabbitTurn = rg.yutPhase === 'rabbit_moving';
+        ctx.fillStyle = isRabbitTurn ? 'rgba(244, 114, 182, 0.45)' : 'rgba(52, 211, 153, 0.45)';
+        ctx.beginPath();
+        ctx.arc(isRabbitTurn ? rPt.x + 8 : tPt.x - 8, isRabbitTurn ? rPt.y - 2 : tPt.y + 8, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐇', rPt.x + 8, rPt.y - 6 - rBounce);
+        ctx.fillText('🐢', tPt.x - 8, tPt.y + 4 - tBounce);
+
+        const stickAreaX = boardX + boardW + 12;
+        const stickAreaW = w - stickAreaX - 12;
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        roundRect(ctx, stickAreaX, boardY, stickAreaW, boardH, 14);
+        ctx.fill();
+
+        ctx.fillStyle = isRabbitTurn ? '#f472b6' : '#34d399';
+        ctx.font = '900 11px sans-serif';
+        ctx.fillText(isRabbitTurn ? '🐇 토끼 턴' : '🐢 거북이 턴', stickAreaX + stickAreaW / 2, boardY + 18);
+
+        const sw = (stickAreaW - 26) / 4;
+        rg.yutSticks.forEach((isFlat, i) => {
+          const sx = stickAreaX + 8 + i * (sw + 3);
+          const spinOffset = rg.yutAnim > 0 ? Math.sin(rg.yutAnim * 18 + i) * 24 : 0;
+          const sy = boardY + 42 + spinOffset;
+          const sh = boardH - 80;
+
+          ctx.save();
+          ctx.translate(sx + sw / 2, sy + sh / 2);
+          if (rg.yutAnim > 0) ctx.rotate(Math.sin(rg.yutAnim * 14 + i) * 0.45);
+
+          ctx.fillStyle = isFlat ? '#fef3c7' : '#b45309';
+          roundRect(ctx, -sw / 2, -sh / 2, sw, sh, 6);
+          ctx.fill();
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (isFlat) {
+            ctx.fillStyle = '#92400e';
+            ctx.font = '900 10px sans-serif';
+            ctx.fillText('✕', 0, -sh * 0.25);
+            ctx.fillText('✕', 0, 0);
+            ctx.fillText('✕', 0, sh * 0.25);
+          }
+          ctx.restore();
+        });
+      }
+
+      function renderMazeCanvas(ctx, w, h, dt) {
+        const rows = 7, cols = 9, pad = 12;
+        const cellW = (w - pad * 2) / cols;
+        const cellH = (h - pad * 2) / rows;
+
+        rg.trainVisX += (rg.trainC - rg.trainVisX) * Math.min(1, dt * 16);
+        rg.trainVisY += (rg.trainR - rg.trainVisY) * Math.min(1, dt * 16);
+
+        const rainbow = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'];
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = pad + c * cellW;
+            const y = pad + r * cellH;
+            if (rg.grid[r][c] === 1) {
+              ctx.fillStyle = '#1e293b';
+              roundRect(ctx, x + 2, y + 2, cellW - 4, cellH - 4, 8);
+              ctx.fill();
+              ctx.font = '18px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🪨', x + cellW / 2, y + cellH / 2);
+            } else {
+              ctx.fillStyle = rainbow[(r + c) % rainbow.length] + '33';
+              roundRect(ctx, x + 2, y + 2, cellW - 4, cellH - 4, 8);
+              ctx.fill();
+
+              ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(x + 6, y + cellH * 0.35);
+              ctx.lineTo(x + cellW - 6, y + cellH * 0.35);
+              ctx.moveTo(x + 6, y + cellH * 0.65);
+              ctx.lineTo(x + cellW - 6, y + cellH * 0.65);
+              ctx.stroke();
+            }
+          }
+        }
+
+        const gx = pad + rg.goalC * cellW + cellW / 2;
+        const gy = pad + rg.goalR * cellH + cellH / 2;
+        ctx.font = '24px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏆', gx, gy);
+
+        const tx = pad + rg.trainVisX * cellW + cellW / 2;
+        const ty = pad + rg.trainVisY * cellH + cellH / 2;
+        if (Math.random() < 0.35) {
+          rg.smoke.push({ x: tx, y: ty - 10, r: 4, alpha: 0.7 });
+        }
+        for (let i = rg.smoke.length - 1; i >= 0; i--) {
+          const s = rg.smoke[i];
+          s.y -= 18 * dt;
+          s.r += 8 * dt;
+          s.alpha -= 0.9 * dt;
+          if (s.alpha <= 0) { rg.smoke.splice(i, 1); continue; }
+          ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.font = '26px sans-serif';
+        ctx.fillText('🚂', tx, ty);
+      }
+
+      function renderJengaCanvas(ctx, w, h, dt) {
+        if (!rg.collapsed) {
+          const spring = -rg.wobbleAngle * 18;
+          rg.wobbleVel = (rg.wobbleVel + spring * dt) * 0.92;
+          rg.wobbleAngle += rg.wobbleVel * dt;
+        }
+
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.ellipse(w / 2, h - 22, 115, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const baseX = w / 2;
+        const baseY = h - 34;
+        const blockW = 46;
+        const blockH = 22;
+        const depthX = 16;
+        const depthY = -10;
+
+        rg.blocks.forEach(b => {
+          if (b.pulled) {
+            b.pullAnim = Math.min(1, b.pullAnim + dt * 4);
+            if (b.pullAnim >= 1) return;
+          }
+          if (rg.collapsed) {
+            b.vy += 460 * dt;
+            b.fallX += b.vx * dt;
+            b.fallY += b.vy * dt;
+            b.fallRot += b.vrot * dt;
+          }
+
+          const sway = Math.sin(rg.wobbleAngle) * (b.layer * 2.4);
+          const pullShiftX = b.pulled ? b.pullAnim * 85 : 0;
+          const pullShiftY = b.pulled ? b.pullAnim * -28 : 0;
+
+          const bx = baseX + (b.slot - 1) * (blockW + 2) + sway + pullShiftX + b.fallX;
+          const by = baseY - b.layer * (blockH + 2) + pullShiftY + b.fallY;
+
+          ctx.save();
+          if (rg.collapsed) {
+            ctx.translate(bx, by);
+            ctx.rotate(b.fallRot);
+            ctx.translate(-bx, -by);
+          }
+
+          const x0 = bx - blockW / 2;
+          const y0 = by - blockH;
+
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x0 + depthX, y0 + depthY);
+          ctx.lineTo(x0 + blockW + depthX, y0 + depthY);
+          ctx.lineTo(x0 + blockW, y0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#b45309';
+          ctx.beginPath();
+          ctx.moveTo(x0 + blockW, y0);
+          ctx.lineTo(x0 + blockW + depthX, y0 + depthY);
+          ctx.lineTo(x0 + blockW + depthX, y0 + blockH + depthY);
+          ctx.lineTo(x0 + blockW, y0 + blockH);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          const frontGrad = ctx.createLinearGradient(x0, y0, x0, y0 + blockH);
+          frontGrad.addColorStop(0, '#f59e0b');
+          frontGrad.addColorStop(1, '#d97706');
+          ctx.fillStyle = frontGrad;
+          ctx.fillRect(x0, y0, blockW, blockH);
+          ctx.strokeRect(x0, y0, blockW, blockH);
+
+          ctx.fillStyle = '#451a03';
+          ctx.font = '900 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`기출${b.id + 1}`, x0 + blockW / 2, y0 + blockH / 2);
+
+          b.hitPoly = {
+            minX: x0,
+            maxX: x0 + blockW + depthX,
+            minY: y0 + depthY,
+            maxY: y0 + blockH
+          };
+          ctx.restore();
+        });
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function toggleAi(force) {
+        const w = $('ca-ai-widget');
+        if (!w) return;
+        const willOpen = typeof force === 'boolean' ? force : !w.classList.contains('open');
+        w.classList.toggle('open', willOpen);
+        if (willOpen) {
+          adjustAiPanelDirection();
+          setTimeout(() => $('ca-ai-inp')?.focus(), 50);
+        }
+      }
+
+      function adjustAiPanelDirection() {
+        const w = $('ca-ai-widget');
+        const p = $('ca-ai-panel');
+        if (!w || !p) return;
+        const rect = w.getBoundingClientRect();
+        p.style.left = rect.left < 200 ? '0px' : 'auto';
+        p.style.right = rect.left < 200 ? 'auto' : '0px';
+        p.style.top = rect.top < 200 ? '54px' : 'auto';
+        p.style.bottom = rect.top < 200 ? 'auto' : '54px';
+      }
+
+      function initDraggableAi() {
+        const widget = $('ca-ai-widget');
+        const fab = $('ca-ai-fab');
+        if (!widget || !fab) return;
+        let isDragging = false, hasMoved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+        function onPointerDown(e) {
+          const pt = e.touches ? e.touches[0] : e;
+          isDragging = true; hasMoved = false; startX = pt.clientX; startY = pt.clientY;
+          const rect = widget.getBoundingClientRect();
+          origLeft = rect.left; origTop = rect.top;
+          widget.style.left = origLeft + 'px'; widget.style.top = origTop + 'px';
+          widget.style.right = 'auto'; widget.style.bottom = 'auto';
+        }
+        function onPointerMove(e) {
+          if (!isDragging) return;
+          const pt = e.touches ? e.touches[0] : e;
+          const dx = pt.clientX - startX, dy = pt.clientY - startY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) hasMoved = true;
+          if (!hasMoved) return;
+          if (e.cancelable) e.preventDefault();
+          const maxLeft = window.innerWidth - fab.offsetWidth - 8;
+          const maxTop = window.innerHeight - fab.offsetHeight - 8;
+          widget.style.left = Math.min(Math.max(8, origLeft + dx), maxLeft) + 'px';
+          widget.style.top = Math.min(Math.max(8, origTop + dy), maxTop) + 'px';
+          adjustAiPanelDirection();
+        }
+        function onPointerUp() {
+          if (!isDragging) return;
+          isDragging = false;
+          if (!hasMoved) toggleAi();
+        }
+        fab.addEventListener('touchstart', onPointerDown, { passive: true });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+        fab.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+      }
+
+      function askAi() {
+        const v = $('ca-ai-inp').value.trim(); if (!v) return;
+        const box = $('ca-ai-msgs');
+        box.innerHTML += `<div><strong>나:</strong> ${esc(v)}</div><div><strong>AI:</strong> ${esc(v)} 핵심은 2015~2026 기출 반복과 한국사DB·고전번역원DB 원문 대조입니다!</div>`;
+        box.scrollTop = box.scrollHeight;
+        $('ca-ai-inp').value = '';
+      }
+
+      const sel = $('ca-cert-select');
+      CATS.forEach(c => c.certs.forEach(name => {
+        const opt = document.createElement('option'); opt.value = name; opt.textContent = `[${c.name}] ${name}`; sel.appendChild(opt);
+      }));
+      mountStaticMascots();
+      updateCoins();
+      initDraggableAi();
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js?v=7').catch(() => {});
+      }
+
+      return {
+        showScreen, openStandaloneSignup, backFromSignup, login, adminLogin, socialLogin, logout, finishSignup,
+        goCategories, openCat, backList, openCert, switchMode, pickOpt, checkBlank, nextQ, buyPlan,
+        openRanking, sendChat, openComm, setCommView, doVote, addPost, addReply,
+        openMyRoom, doAttendance, toggleRoomDrawer, pickDay, saveNotebook, savePostit, saveFile,
+        openInvite, addInvite, approveInv, openShop, buyShop,
+        openGames, selectRealGame, stopRealGame, playYutTurn, stepMaze, toggleGameQuiz, solveRealGameQuiz, nextRealGameQuiz,
+        askAi, toggleAi
+      };
+    })();
+  </script>
+</body>
+</html>
