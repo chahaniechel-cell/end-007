@@ -1337,6 +1337,128 @@
         p2.style.display = pageNum === 2 ? 'block' : 'none';
       }
 
+      function buildExpVisualDataUri(q) {
+        const text = `${q?.q || ''} ${q?.exp || ''} ${q?.answerText || ''}`;
+        let badge = '핵심 개념 도해';
+        let body = '';
+        let accent = '#2563eb';
+        if (text.includes('정규화') || text.includes('이행적')) {
+          badge = 'DB 정규화 핵심 도해 (2NF → 3NF)';
+          body = `
+            <rect x="14" y="44" width="84" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+            <text x="56" y="66" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="900">1NF → 2NF</text>
+            <text x="56" y="86" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">부분종속 제거</text>
+            <path d="M102 73 L122 73" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arr)"/>
+            <rect x="126" y="40" width="112" height="66" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+            <text x="182" y="63" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="900">2NF → 3NF ★</text>
+            <text x="182" y="81" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">이행적 종속 제거</text>
+            <text x="182" y="96" text-anchor="middle" fill="#dc2626" font-size="9.5" font-weight="800">X→Y, Y→Z (X→Z 분해)</text>
+            <path d="M242 73 L260 73" stroke="#2563eb" stroke-width="2.5"/>
+            <rect x="264" y="44" width="82" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+            <text x="305" y="66" text-anchor="middle" fill="#065f46" font-size="12" font-weight="900">BCNF·4NF</text>
+            <text x="305" y="86" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">결정자·다치</text>
+          `;
+        } else if (text.includes('공정력') || text.includes('행정행위')) {
+          badge = '행정행위 효력 비교 도해';
+          accent = '#7c3aed';
+          body = `
+            <rect x="14" y="42" width="102" height="64" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="65" y="65" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="900">공정력 ★</text>
+            <text x="65" y="83" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">취소 전까지</text>
+            <text x="65" y="96" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="700">유효하게 통용</text>
+            <rect x="128" y="42" width="102" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <text x="179" y="65" text-anchor="middle" fill="#334155" font-size="12" font-weight="900">불가쟁력</text>
+            <text x="179" y="83" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">국민·상대방</text>
+            <text x="179" y="96" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">쟁송기간 경과</text>
+            <rect x="242" y="42" width="104" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <text x="294" y="65" text-anchor="middle" fill="#334155" font-size="12" font-weight="900">불가변력</text>
+            <text x="294" y="83" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">행정청 스스로</text>
+            <text x="294" y="96" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">직권취소 제한</text>
+          `;
+        } else if (text.includes('농사직설')) {
+          badge = '조선 시대 대표 농서 사료 도해';
+          accent = '#059669';
+          body = `
+            <rect x="16" y="40" width="152" height="68" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="92" y="62" text-anchor="middle" fill="#065f46" font-size="13" font-weight="900">📜 농사직설 (1429) ★</text>
+            <text x="92" y="80" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="700">세종 · 정초·변효문 편찬</text>
+            <text x="92" y="96" text-anchor="middle" fill="#047857" font-size="10" font-weight="800">전국 노농(老農) 경험 채록</text>
+            <rect x="180" y="40" width="164" height="68" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="1.5"/>
+            <text x="262" y="60" text-anchor="middle" fill="#854d0e" font-size="11.5" font-weight="900">비교 암기 농서</text>
+            <text x="262" y="78" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">• 금양잡록(성종·강희맹)</text>
+            <text x="262" y="95" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">• 색경(박세당) · 산림경제(홍만선)</text>
+          `;
+        } else if (text.includes('목민심서')) {
+          badge = '다산 정약용 3대 저서 비교 도해';
+          accent = '#b45309';
+          body = `
+            <rect x="14" y="42" width="102" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <text x="65" y="64" text-anchor="middle" fill="#334155" font-size="12" font-weight="900">경세유표</text>
+            <text x="65" y="84" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">중앙 행정·제도</text>
+            <text x="65" y="97" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">근본 개혁안</text>
+            <rect x="128" y="40" width="106" height="68" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="181" y="63" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="900">목민심서 ★</text>
+            <text x="181" y="81" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="800">지방 수령(목민관)</text>
+            <text x="181" y="96" text-anchor="middle" fill="#b45309" font-size="10" font-weight="800">7부 42조 애민지침</text>
+            <rect x="246" y="42" width="100" height="64" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+            <text x="296" y="64" text-anchor="middle" fill="#334155" font-size="12" font-weight="900">흠흠신서</text>
+            <text x="296" y="84" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">형벌·재판 심리</text>
+            <text x="296" y="97" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">공정 판결 지침</text>
+          `;
+        } else if (text.includes('특성요인도') || text.includes('생선뼈')) {
+          badge = '특성요인도 (피시본 다이어그램 · 4M)';
+          accent = '#0f766e';
+          body = `
+            <line x1="28" y1="74" x2="255" y2="74" stroke="#0f766e" stroke-width="3"/>
+            <line x1="72" y1="44" x2="102" y2="74" stroke="#0f766e" stroke-width="2"/>
+            <line x1="154" y1="44" x2="184" y2="74" stroke="#0f766e" stroke-width="2"/>
+            <line x1="72" y1="104" x2="102" y2="74" stroke="#0f766e" stroke-width="2"/>
+            <line x1="154" y1="104" x2="184" y2="74" stroke="#0f766e" stroke-width="2"/>
+            <text x="64" y="41" text-anchor="middle" fill="#115e59" font-size="10.5" font-weight="800">사람(Man)</text>
+            <text x="150" y="41" text-anchor="middle" fill="#115e59" font-size="10.5" font-weight="800">기계(Machine)</text>
+            <text x="64" y="114" text-anchor="middle" fill="#115e59" font-size="10.5" font-weight="800">재료(Material)</text>
+            <text x="150" y="114" text-anchor="middle" fill="#115e59" font-size="10.5" font-weight="800">방법(Method)</text>
+            <rect x="258" y="54" width="88" height="40" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="302" y="78" text-anchor="middle" fill="#134e4a" font-size="12" font-weight="900">결과(특성)</text>
+          `;
+        } else if (text.includes('공진') || text.includes('임피던스')) {
+          badge = 'RLC 직렬 공진 회로 도해';
+          accent = '#dc2626';
+          body = `
+            <line x1="20" y1="74" x2="54" y2="74" stroke="#334155" stroke-width="2.2"/>
+            <rect x="54" y="60" width="44" height="28" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="76" y="78" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="900">R</text>
+            <line x1="98" y1="74" x2="122" y2="74" stroke="#334155" stroke-width="2.2"/>
+            <rect x="122" y="60" width="44" height="28" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+            <text x="144" y="78" text-anchor="middle" fill="#1e3a8a" font-size="12" font-weight="900">XL</text>
+            <line x1="166" y1="74" x2="190" y2="74" stroke="#334155" stroke-width="2.2"/>
+            <rect x="190" y="60" width="44" height="28" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+            <text x="212" y="78" text-anchor="middle" fill="#166534" font-size="12" font-weight="900">XC</text>
+            <rect x="246" y="42" width="102" height="64" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="297" y="62" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="900">XL = XC (상쇄)</text>
+            <text x="297" y="79" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">Z = R (최소)</text>
+            <text x="297" y="95" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="900">전류 I 최대 · 역률 1</text>
+          `;
+        } else {
+          const shortAns = String(q?.answerText || (q?.options?.[q?.ans] || '핵심 기준')).slice(0, 14);
+          body = `
+            <rect x="14" y="44" width="96" height="58" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="62" y="68" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="900">1. 출제 조건</text>
+            <text x="62" y="86" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">키워드 판별</text>
+            <text x="120" y="77" text-anchor="middle" fill="#2563eb" font-size="14" font-weight="900">▶</text>
+            <rect x="130" y="44" width="96" height="58" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+            <text x="178" y="68" text-anchor="middle" fill="#854d0e" font-size="11.5" font-weight="900">2. 표준 검증</text>
+            <text x="178" y="86" text-anchor="middle" fill="#475569" font-size="10" font-weight="700">예외·함정 제외</text>
+            <text x="236" y="77" text-anchor="middle" fill="#059669" font-size="14" font-weight="900">▶</text>
+            <rect x="246" y="44" width="102" height="58" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/>
+            <text x="297" y="66" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="900">3. 정답 도출</text>
+            <text x="297" y="86" text-anchor="middle" fill="#047857" font-size="10" font-weight="800">${esc(shortAns)}</text>
+          `;
+        }
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="122" viewBox="0 0 360 122"><rect width="360" height="122" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/><rect x="10" y="10" width="340" height="22" rx="6" fill="${accent}" opacity="0.12"/><text x="20" y="25" fill="${accent}" font-size="11" font-weight="900" font-family="sans-serif">🖼️ 관련 시각 해설 · ${esc(badge)}</text>${body}</svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
       function buildExplanationSafely(q, ok) {
         const ansText = Array.isArray(q.options) && q.options[q.ans]
           ? `${q.ans + 1}번 · ${q.options[q.ans]}`
@@ -1384,6 +1506,9 @@
             </div>
 
             <div id="ca-exp-p1">
+              <div style="margin-bottom:10px;">
+                <img src="${buildExpVisualDataUri(q)}" alt="기출 해설 관련 도식 이미지" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #e2e8f0;background:#ffffff;" />
+              </div>
               <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:6px;">📄 [1페이지] 핵심 정답 근거 및 선지별 정밀 분석</div>
               <div style="font-size:13px;line-height:1.75;color:#1e293b;margin-bottom:10px;">
                 ${esc(q.exp || '')}
@@ -1588,7 +1713,7 @@
         if ($('ca-signup-mascot')) $('ca-signup-mascot').innerHTML = turtleImgHtml('one', 64, '회원가입 안내 캐릭터');
         if ($('ca-cat-mascot')) $('ca-cat-mascot').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 120 100" style="display:block;filter:drop-shadow(0 6px 10px rgba(15,23,42,0.22));"><defs><linearGradient id="gcTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b4fd8"/><stop offset="60%" stop-color="#1e2d8a"/><stop offset="100%" stop-color="#111952"/></linearGradient><linearGradient id="gcBand" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3346c4"/><stop offset="100%" stop-color="#152060"/></linearGradient><linearGradient id="gcGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><rect x="28" y="45" width="64" height="32" rx="8" fill="url(#gcBand)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,16 112,42 60,62 8,42" fill="url(#gcTop)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,20 96,38 60,52 24,38" fill="#ffffff" opacity="0.16"/><circle cx="60" cy="40" r="3.5" fill="url(#gcGold)"/><path d="M60 40 Q88 44 96 54 L96 78" fill="none" stroke="url(#gcGold)" stroke-width="3" stroke-linecap="round"/><ellipse cx="96" cy="82" rx="4.5" ry="7" fill="url(#gcGold)"/><text x="60" y="68" text-anchor="middle" fill="url(#gcGold)" font-size="18" font-weight="900" font-family="sans-serif">고시</text></svg>`;
         if ($('ca-invite-mascot')) $('ca-invite-mascot').innerHTML = turtleImgHtml('one', 64, '친구초대 1주일 이용권 캐릭터');
-        if ($('ca-ai-fab')) $('ca-ai-fab').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 120 100" style="display:block;"><defs><linearGradient id="aiGcTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b4fd8"/><stop offset="60%" stop-color="#1e2d8a"/><stop offset="100%" stop-color="#111952"/></linearGradient><linearGradient id="aiGcBand" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3346c4"/><stop offset="100%" stop-color="#152060"/></linearGradient><linearGradient id="aiGcGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><rect x="28" y="45" width="64" height="32" rx="8" fill="url(#aiGcBand)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,16 112,42 60,62 8,42" fill="url(#aiGcTop)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,20 96,38 60,52 24,38" fill="#ffffff" opacity="0.16"/><circle cx="60" cy="40" r="3.5" fill="url(#aiGcGold)"/><path d="M60 40 Q88 44 96 54 L96 78" fill="none" stroke="url(#aiGcGold)" stroke-width="3" stroke-linecap="round"/><ellipse cx="96" cy="82" rx="4.5" ry="7" fill="url(#aiGcGold)"/><text x="60" y="68" text-anchor="middle" fill="url(#aiGcGold)" font-size="18" font-weight="900" font-family="sans-serif">고시</text></svg>`;
+        if ($('ca-ai-fab')) $('ca-ai-fab').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 120 100" style="display:block;"><defs><linearGradient id="aiGcTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b4fd8"/><stop offset="60%" stop-color="#1e2d8a"/><stop offset="100%" stop-color="#111952"/></linearGradient><linearGradient id="aiGcBand" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3346c4"/><stop offset="100%" stop-color="#152060"/></linearGradient><linearGradient id="aiGcGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><rect x="28" y="45" width="64" height="32" rx="8" fill="url(#aiGcBand)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,16 112,42 60,62 8,42" fill="url(#aiGcTop)" stroke="#0f172a" stroke-width="1.6"/><polygon points="60,20 96,38 60,52 24,38" fill="#ffffff" opacity="0.16"/><circle cx="60" cy="40" r="3.5" fill="url(#aiGcGold)"/><path d="M60 40 Q88 44 96 54 L96 78" fill="none" stroke="url(#aiGcGold)" stroke-width="3" stroke-linecap="round"/><ellipse cx="96" cy="82" rx="4.5" ry="7" fill="url(#aiGcGold)"/><text x="60" y="68" text-anchor="middle" fill="url(#aiGcGold)" font-size="19" font-weight="900" font-family="sans-serif">one</text></svg>`;
       }
 
       const CATS = [
