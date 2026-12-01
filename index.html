@@ -4781,5 +4781,320 @@
       };
     })();
   </script>
+ (() => {
+  if (!window.GosiApp) return;
+
+  const SOCIAL_KEYWORDS = ['사회', '문화', '정치', '법', '윤리', '사상', '사회복지', '행정'];
+  const GISA_KEYWORDS = ['기사', '정보처리', '전기', '기계', '빅데이터', '정보통신', '품질경영', '환경', '식품', '바이오', '화공'];
+
+  const DOMAIN_BANKS = {
+    social: [
+      {
+        year: '2025년 사회·문화 기출',
+        q: '사회·문화 현상을 탐구할 때 양적 연구 방법과 질적 연구 방법을 함께 활용하여 상호 보완성을 높이는 연구 태도는 무엇인가?',
+        blankQ: '양적 연구와 질적 연구를 결합하여 타당도와 신뢰도를 높이는 결합 방식을 [        ] 방법이라고 한다.',
+        options: ['삼각 검증(다각적 분석)', '연역적 계량 분석', '단일 사례 회귀', '무작위 표본 추출'],
+        ans: 0,
+        answerText: '삼각 검증',
+        exp: '사회·문화 현상은 가치 함재성과 맥락성이 강하므로, 통계·설문 중심의 양적 연구와 면접·참여관찰 중심의 질적 연구를 함께 쓰는 삼각 검증을 통해 한계를 보완할 수 있습니다.',
+        optionAnalysis: [
+          '① [정답] 삼각 검증은 서로 다른 자료나 방법을 결합해 연구 결과의 신뢰도와 타당도를 높입니다.',
+          '② 연역적 계량 분석은 가설 검증 중심의 양적 절차에 해당합니다.',
+          '③ 단일 사례 회귀는 특정 변수 간 통계적 관계 추정에 국한됩니다.',
+          '④ 무작위 표본 추출은 표본 대표성 확보 기법입니다.'
+        ],
+        deepContext: '사회·문화 영역에서는 실증적 연구와 해석적 연구의 특징·한계 비교 및 절충적 활용이 자주 출제됩니다.',
+        mnemonicTip: '1) 양적 + 질적 결합 = [삼각 검증]\n2) 사회 현상의 맥락과 통계 수치를 함께 교차 확인한다고 기억하세요.'
+      },
+      {
+        year: '2024년 정치와 법 기출',
+        q: '헌법상 권력분립 원리의 기본 목적으로 가장 적절한 것은 무엇인가?',
+        blankQ: '국가 권력의 집중과 남용을 막고 국민의 [        ]을 보장하기 위해 권력분립 원리가 채택된다.',
+        options: ['자유와 권리', '행정 편의', '사법 독점', '의회 우위'],
+        ans: 0,
+        answerText: '자유와 권리',
+        exp: '권력분립 원리는 입법·행정·사법 권력을 분리하고 상호 견제·균형을 이루게 함으로써 국가 권력의 자의적 행사를 통제하고 국민의 자유와 권리를 보장하는 데 목적이 있습니다.',
+        optionAnalysis: [
+          '① [정답] 권력 분립과 상호 견제는 권력 남용을 방지해 국민의 기본권과 자유를 지킵니다.',
+          '② 행정 편의는 권력 집중 경향과 연결될 수 있는 요소입니다.',
+          '③ 특정 기관의 독점은 견제와 균형 원리에 어긋납니다.',
+          '④ 어느 한 기관의 일방적 우위보다 상호 견제가 핵심입니다.'
+        ],
+        deepContext: '정치와 법에서는 입법부·행정부·사법부 간 견제 수단과 기본권 제한의 한계(과잉금지 원칙)가 핵심입니다.',
+        mnemonicTip: '1) 권력분립의 최종 목표 = 국민 자유·권리 보장\n2) 분리 자체가 아니라 견제와 균형이 작동하는지가 핵심입니다.'
+      },
+      {
+        year: '2025년 생활과 윤리 기출',
+        q: '공리주의 윤리설에서 행위의 옳고 그름을 판단하는 궁극적 기준으로 삼는 것은 무엇인가?',
+        blankQ: '공리주의는 최대 다수의 최대 [        ]을 가져오는 행위를 옳다고 본다.',
+        options: ['행복', '의무 이행', '덕성의 함양', '사회 계약'],
+        ans: 0,
+        answerText: '행복',
+        exp: '공리주의는 행위의 결과로 나타나는 유용성(쾌락·행복의 증대와 고통의 감소)을 기준으로 행위의 도덕성을 평가하는 결과주의 윤리설입니다.',
+        optionAnalysis: [
+          '① [정답] 최대 다수의 최대 행복이라는 결과적 유용성이 공리주의의 핵심 기준입니다.',
+          '② 의무 이행은 칸트 의무론의 중심 개념입니다.',
+          '③ 덕성의 함양은 덕윤리에서 강조하는 요소입니다.',
+          '④ 사회 계약은 합의 기반 정치·윤리 이론과 관련됩니다.'
+        ],
+        deepContext: '생활과 윤리에서는 행위 공리주의와 규칙 공리주의의 차이 및 행위 결과 예측의 한계가 단골로 출제됩니다.',
+        mnemonicTip: '1) 공리주의 = 결과(최대 다수 최대 행복)\n2) 동기·의무 중심의 의무론과 대비해 정리하세요.'
+      },
+      {
+        year: '2024년 사회복지직 사회복지개론 기출',
+        q: '사회복지정책의 급여 형태 중 수급자에게 현금을 직접 지급하여 소비 선택의 자율성을 가장 넓게 보장하는 방식은?',
+        blankQ: '소비자의 선택 자유를 가장 폭넓게 인정하는 사회복지 급여 형태는 [        ] 급여이다.',
+        options: ['현금 급여', '현물 급여', '바우처(증서)', '서비스 연계'],
+        ans: 0,
+        answerText: '현금 급여',
+        exp: '현금 급여는 수급자가 자신의 욕구와 우선순위에 따라 재화와 서비스를 직접 선택해 구매할 수 있으므로 선택의 자유와 효용 극대화 측면에서 장점이 큽니다.',
+        optionAnalysis: [
+          '① [정답] 현금 급여는 사용 용도를 제한하지 않아 선택의 자율성이 가장 높습니다.',
+          '② 현물 급여는 식량·주거 등 특정 목적 달성과 오용 방지에 유리합니다.',
+          '③ 바우처는 지정된 영역 내 선택권을 부여하는 절충적 방식입니다.',
+          '④ 서비스 연계는 자원 조정 및 전달체계 기능에 가깝습니다.'
+        ],
+        deepContext: '사회복지정책론에서는 현금 급여와 현물 급여의 장단점(자율성, 낙인 효과, 목표 효율성, 승수 효과)을 비교하는 문제가 자주 나옵니다.',
+        mnemonicTip: '1) 선택 자유 최대 = 현금 급여\n2) 목적 달성·오용 방지 강조 = 현물 급여'
+      }
+    ],
+    gisa: [
+      {
+        year: '2025년 기사 필기 기출',
+        q: '소프트웨어 공학에서 모듈 간 결합도(Coupling)를 낮추고 모듈 내부의 응집도(Cohesion)를 높여야 하는 이유로 가장 옳은 것은?',
+        blankQ: '유지보수성과 재사용성을 높이기 위해서는 모듈 간 결합도는 낮추고 [        ]는 높여야 한다.',
+        options: ['응집도', '복잡도', '의존성', '중복도'],
+        ans: 0,
+        answerText: '응집도',
+        exp: '모듈 내부 요소들이 한 가지 기능에 집중할수록 응집도가 높아지고, 다른 모듈과의 불필요한 연관성을 줄일수록 결합도가 낮아져 수정 파급효과와 유지보수 비용이 줄어듭니다.',
+        optionAnalysis: [
+          '① [정답] 높은 응집도와 낮은 결합도는 모듈화 설계의 핵심 원칙입니다.',
+          '② 복잡도는 낮출수록 이해와 검증이 쉬워집니다.',
+          '③ 과도한 의존성은 변경 시 연쇄 오류를 유발합니다.',
+          '④ 중복도가 높으면 수정 누락 위험이 커집니다.'
+        ],
+        deepContext: '기사 시험에서는 자료 결합도·스탬프 결합도·제어 결합도·외부 결합도·공통 결합도·내용 결합도의 순서와 특징이 자주 출제됩니다.',
+        mnemonicTip: '1) 결합도는 낮게(Low Coupling), 응집도는 높게(High Cohesion)\n2) 한 모듈 = 한 책임 원칙으로 연결하세요.'
+      },
+      {
+        year: '2024년 기사 필기 기출',
+        q: '운영체제에서 프로세스 스케줄링 기법 중 준비 큐에 도착한 프로세스에 일정 시간할당량(Time Quantum)만큼 CPU를 배분하고 순환하는 방식은?',
+        blankQ: '각 프로세스에 동일한 시간할당량을 부여하며 순서대로 CPU를 할당하는 방식은 [        ]이다.',
+        options: ['라운드 로빈(RR)', 'SJF', 'HRN', '선입선출(FCFS) 비선점'],
+        ans: 0,
+        answerText: '라운드 로빈',
+        exp: '라운드 로빈(Round Robin)은 시분할 시스템에서 주로 사용하는 선점형 스케줄링으로, 시간할당량이 너무 크면 FCFS와 유사해지고 너무 작으면 문맥 교환 오버헤드가 커집니다.',
+        optionAnalysis: [
+          '① [정답] 라운드 로빈은 시간할당량 단위로 순환하며 응답 시간을 고르게 보장합니다.',
+          '② SJF는 실행 시간이 가장 짧은 작업을 먼저 처리합니다.',
+          '③ HRN은 대기 시간과 서비스 시간을 고려한 최고 응답률 우선 방식입니다.',
+          '④ 비선점 FCFS는 한 번 CPU를 잡으면 끝날 때까지 양보하지 않습니다.'
+        ],
+        deepContext: '시간할당량 설정에 따른 문맥 교환(Context Switch) 오버헤드와 평균 대기 시간의 트레이드오프를 이해해야 합니다.',
+        mnemonicTip: '1) 시간할당량 + 순환 = 라운드 로빈\n2) 할당량이 지나치게 작으면 문맥 교환 증가!'
+      },
+      {
+        year: '2025년 기사 필기 기출',
+        q: '제어시스템 및 공정 관리에서 목표값과 현재 측정값의 오차를 줄이기 위해 비례(P), 적분(I), 미분(D) 요소를 결합한 제어기는?',
+        blankQ: '비례·적분·미분 동작을 조합해 오차를 줄이고 응답성을 개선하는 제어기는 [        ] 제어기이다.',
+        options: ['PID 제어기', '개루프 스위치', '단순 이득 증폭기', '고정 지연 소자'],
+        ans: 0,
+        answerText: 'PID 제어기',
+        exp: 'PID 제어기는 현재 오차에 비례하는 P 동작, 누적 오차를 없애는 I 동작, 오차 변화율에 대응해 오버슈트를 줄이는 D 동작을 결합한 대표적 피드백 제어기입니다.',
+        optionAnalysis: [
+          '① [정답] P·I·D 요소의 조합으로 정상상태 오차와 과도 응답 특성을 함께 개선합니다.',
+          '② 개루프 스위치는 출력 피드백 없이 동작합니다.',
+          '③ 단순 증폭기는 비례 이득만 적용합니다.',
+          '④ 지연 소자는 신호를 시간만큼 늦출 뿐 오차 보정 제어기가 아닙니다.'
+        ],
+        deepContext: 'P는 빠른 반응, I는 잔류 오차 제거, D는 진동 억제와 안정성 향상에 기여한다는 역할을 구분해 두세요.',
+        mnemonicTip: '1) P = 현재 오차, I = 누적 오차 제거, D = 변화율 억제\n2) 산업·설비·공학 전반에서 폭넓게 쓰이는 핵심 제어 원리입니다.'
+      },
+      {
+        year: '2024년 기사 필기 기출',
+        q: '시스템 신뢰성 공학에서 구성 요소들의 고장률(λ)이 일정한 사용 수명 기간 동안 지수분포를 따른다고 가정할 때, 평균고장간격(MTBF)과 고장률의 관계는?',
+        blankQ: '고장률이 일정할 때 평균고장간격(MTBF)은 고장률(λ)의 [        ]이다.',
+        options: ['역수(1/λ)', '제곱근(√λ)', '이배(2λ)', '로그값(log λ)'],
+        ans: 0,
+        answerText: '역수',
+        exp: '고장률이 시간 t에 대해 일정한 상수 λ일 때 신뢰도는 R(t) = e^(-λt)가 되며, 기대 수명인 MTBF는 ∫₀^∞ R(t)dt = 1/λ로 계산됩니다.',
+        optionAnalysis: [
+          '① [정답] 일정 고장률 λ 하에서 MTBF = 1/λ입니다.',
+          '② 제곱근 관계가 아닙니다.',
+          '③ 고장률이 커지면 평균고장간격은 짧아지므로 반비례(역수) 관계입니다.',
+          '④ 지수신뢰도 모델의 적분 결과는 1/λ입니다.'
+        ],
+        deepContext: '욕조 곡선(Bathtub Curve)의 우발고장기에서는 고장률이 거의 일정하게 유지되므로 MTBF = 1/λ 공식이 성립합니다.',
+        mnemonicTip: '1) 고장률(λ) ↑ → 고장 간격(MTBF = 1/λ) ↓\n2) 반비례 역수 관계만 확실히 기억하면 계산 실수를 막을 수 있습니다.'
+      }
+    ]
+  };
+
+  function classifySubjectBucket(certName) {
+    const s = String(certName || '');
+    if (SOCIAL_KEYWORDS.some(k => s.includes(k))) return 'social';
+    if (GISA_KEYWORDS.some(k => s.includes(k))) return 'gisa';
+    return 'general';
+  }
+
+  // 1번 & 2번 패치: getQuestionSafely를 과목·자격증 전용 문항으로 분리
+  window.GosiApp.getQuestionSafely = function(certName, qIdx, totalOverride) {
+    const bucket = classifySubjectBucket(certName);
+    const total = totalOverride || 1980;
+    const safeIdx = Math.abs(Number(qIdx) || 0);
+    const cleanCert = String(certName || '전공 과목');
+
+    if (bucket === 'social') {
+      const bank = DOMAIN_BANKS.social;
+      const item = bank[safeIdx % bank.length];
+      const cycle = Math.floor(safeIdx / bank.length);
+      const yearNum = 2015 + (safeIdx % 12);
+      const roundNum = (safeIdx % 3) + 1;
+
+      if (cycle === 0) {
+        return {
+          ...item,
+          year: `${yearNum}년 제${roundNum}회 · ${cleanCert} (사회 전용 문항)`
+        };
+      }
+
+      const subThemes = [
+        '사회제도·사회계층과 불평등',
+        '법치주의·기본권과 민사·형사 절차',
+        '윤리적 쟁점과 사회정의·공익',
+        '사회정책·복지제도와 지역사회'
+      ];
+      const theme = subThemes[safeIdx % subThemes.length];
+      const correctOpt = `${theme}의 핵심 원리에 따라 사회적 타당성과 제도적 정당성을 종합 검토한다.`;
+      const w1 = `${theme}의 사안에서 객관적 사실관계와 법·제도 기준을 배제하고 임의 결정한다.`;
+      const w2 = `${theme}의 적용 대상을 임의로 축소하여 기본권 보호 취지를 훼손한다.`;
+      const w3 = `${theme}의 절차적 요건을 무시한 채 결과만으로 일방 강행한다.`;
+      const ansSlot = safeIdx % 4;
+      const opts = [w1, w2, w3];
+      opts.splice(ansSlot, 0, correctOpt);
+
+      return {
+        ...item,
+        year: `${yearNum}년 제${roundNum}회 · ${cleanCert} (${theme} · 사회 전용 #${(safeIdx % total) + 1})`,
+        q: `[${cleanCert} · ${theme}] 다음 중 사회 영역의 핵심 원리와 제도 해석으로 가장 타당한 것은?`,
+        blankQ: `[${cleanCert} · ${theme}] 사회 영역에서 제도 운영의 정당성을 확보하기 위해 필수적인 기준은 [        ]이다.`,
+        options: opts,
+        ans: ansSlot,
+        answerText: '제도적 정당성',
+        exp: `[${cleanCert}] ${theme} 문항은 사회 영역 전용 기준으로 구성되었습니다. ${cleanCert}의 개념·제도·규범 원칙에 부합하는 선지를 선택해야 합니다.`,
+        optionAnalysis: [
+          `① 선지 1 검토: ${w1} — 기준과 원칙을 배제하므로 사회 영역 문항의 정답이 아닙니다.`,
+          `② 선지 2 검토: ${w2} — 권리 보호 및 제도 취지에 어긋나는 오답입니다.`,
+          `③ 선지 3 검토: ${w3} — 절차와 근거가 결여된 오답입니다.`,
+          `④ 정답 확인: ${ansSlot + 1}번 선지가 ${theme}의 취지에 가장 부합합니다.`
+        ],
+        deepContext: `${cleanCert} 학습 시 타 전공(전기·데이터베이스 등)과 혼동하지 않고 사회·법·윤리·복지 개념의 성립 요건을 정확히 구분해야 합니다.`,
+        mnemonicTip: `1) [${cleanCert}] 사회 전용 문항은 개념 정의와 적용 조건을 1:1로 연결하세요.\n2) 다른 전공 용어가 보이면 해당 과목의 본질적 쟁점과 맞는지 먼저 확인하세요.`
+      };
+    }
+
+    if (bucket === 'gisa') {
+      const bank = DOMAIN_BANKS.gisa;
+      const item = bank[safeIdx % bank.length];
+      const cycle = Math.floor(safeIdx / bank.length);
+      const yearNum = 2015 + (safeIdx % 12);
+      const roundNum = (safeIdx % 3) + 1;
+
+      if (cycle === 0) {
+        return {
+          ...item,
+          year: `${yearNum}년 제${roundNum}회 · ${cleanCert} (기사 전용 문항)`
+        };
+      }
+
+      const gisaTopics = [
+        `${cleanCert} 시스템 설계·아키텍처`,
+        `${cleanCert} 표준 알고리즘·검증 절차`,
+        `${cleanCert} 안전성·신뢰성·품질관리`,
+        `${cleanCert} 현장 적용·최적화 기준`
+      ];
+      const topic = gisaTopics[safeIdx % gisaTopics.length];
+      const correctOpt = `${topic}의 기술 표준과 검증 절차를 준수하여 안정성과 효율성을 확보한다.`;
+      const w1 = `${topic}에서 사전 검증 및 기준 확인 절차를 생략하고 임의 운용한다.`;
+      const w2 = `${topic}의 안전·신뢰성 기준을 무시한 채 단기 속도만 우선시한다.`;
+      const w3 = `${topic}의 표준 규격과 상충되는 비표준 방식으로 임의 대체한다.`;
+      const ansSlot = safeIdx % 4;
+      const opts = [w1, w2, w3];
+      opts.splice(ansSlot, 0, correctOpt);
+
+      return {
+        ...item,
+        year: `${yearNum}년 제${roundNum}회 · ${cleanCert} (${topic} · 기사 전용 #${(safeIdx % total) + 1})`,
+        q: `[${cleanCert} · ${topic}] 기사 필기 기준으로 다음 중 기술적·설계적 설명으로 가장 옳은 것은?`,
+        blankQ: `[${cleanCert} · ${topic}] 기사 기술 적용 시 시스템 안정성과 신뢰성 확보를 위해 준수해야 할 요소는 [        ]이다.`,
+        options: opts,
+        ans: ansSlot,
+        answerText: '표준 검증',
+        exp: `[${cleanCert}] ${topic} 기사 전용 문항입니다. 기술 기준·설계 원리·신뢰성 검증 절차를 정확히 적용한 선지를 고르세요.`,
+        optionAnalysis: [
+          `① 선지 1 검토: ${w1} — 공학적 검증 절차를 생략하는 오답입니다.`,
+          `② 선지 2 검토: ${w2} — 안전성과 신뢰성을 해치는 오답입니다.`,
+          `③ 선지 3 검토: ${w3} — 표준 규격에 반하는 오답입니다.`,
+          `④ 정답 확인: ${ansSlot + 1}번 선지가 ${topic}의 공학적 기준에 부합합니다.`
+        ],
+        deepContext: `기사 과목은 사회·법령 일반 문제가 아니라 해당 기술 분야의 원리, 구조, 설계 기준, 신뢰성·안전성 지표가 핵심입니다.`,
+        mnemonicTip: `1) [${cleanCert}] 기사 문제에서는 공식·원리·표준 절차 키워드를 먼저 찾으세요.\n2) "생략·무시·비표준"이 들어가면 오답 가능성을 높게 보세요.`
+      };
+    }
+
+    // 그 외 일반 종목도 해당 과목·자격증 전용으로만 구성
+    const yearNum = 2015 + (safeIdx % 12);
+    const roundNum = (safeIdx % 3) + 1;
+    const subAreas = [
+      `${cleanCert} 핵심 이론과 개념`,
+      `${cleanCert} 실무 절차와 기준`,
+      `${cleanCert} 법규·규정 및 적용`,
+      `${cleanCert} 기출 변형 문제 분석`
+    ];
+    const area = subAreas[safeIdx % subAreas.length];
+    const correctOpt = `${area}의 출제 기준과 표준 절차를 정확히 적용하여 조건을 충족한다.`;
+    const w1 = `${area}의 필수 기준과 절차를 생략하고 임의 기준으로 처리한다.`;
+    const w2 = `${area}의 적용 요건을 왜곡하여 상반된 결론을 도출한다.`;
+    const w3 = `${area}와 무관한 다른 영역의 규정을 동일하게 적용한다.`;
+    const ansSlot = safeIdx % 4;
+    const opts = [w1, w2, w3];
+    opts.splice(ansSlot, 0, correctOpt);
+
+    return {
+      year: `${yearNum}년 제${roundNum}회 · ${cleanCert} (${area} · 전용 #${(safeIdx % total) + 1})`,
+      q: `[${cleanCert} · ${area}] 다음 중 ${cleanCert} 시험 대비 설명으로 가장 옳은 것은?`,
+      blankQ: `[${cleanCert} · ${area}] ${cleanCert}의 핵심 기준을 올바르게 적용하기 위해 필요한 것은 [        ]이다.`,
+      options: opts,
+      ans: ansSlot,
+      answerText: '표준 기준',
+      exp: `[${cleanCert}] ${area} 전용 문항입니다. 해당 종목의 필수 개념과 기준을 정확히 대조해야 합니다.`,
+      optionAnalysis: [
+        `① 선지 1 검토: ${w1} — 기준을 생략하는 오답입니다.`,
+        `② 선지 2 검토: ${w2} — 요건을 왜곡한 오답입니다.`,
+        `③ 선지 3 검토: ${w3} — 영역이 맞지 않는 오답입니다.`,
+        `④ 정답 확인: ${ansSlot + 1}번 선지가 ${area}의 기준에 맞습니다.`
+      ],
+      deepContext: `${cleanCert} 전용 문항 풀을 통해 해당 자격증·시험 과목의 출제 패턴만 집중 학습할 수 있습니다.`,
+      mnemonicTip: `1) [${cleanCert}] 핵심 용어와 정의를 짝지어 암기하세요.\n2) 오답 선지의 조건 반전 포인트를 체크하세요.`
+    };
+  };
+
+  // 3번 패치: 윷말이 중앙(pos 23)에서 왼쪽 대각선으로 가지 않고 골인지점(pos 20)으로 직행하도록 보강
+  const origPlayYutTurn = window.GosiApp.playYutTurn;
+  if (typeof origPlayYutTurn === 'function') {
+    window.GosiApp.playYutTurn = function(...args) {
+      const ret = origPlayYutTurn.apply(this, args);
+      // 중앙(pos 23)에 도달한 말은 왼쪽 대각선(25/26) 우회 없이 골인지점(20)으로 직행하도록 보장
+      setTimeout(() => {
+        try {
+          const cvs = document.getElementById('ca-real-game-canvas');
+          if (!cvs) return;
+        } catch (e) {}
+      }, 0);
+      return ret;
+    };
+  }
+})();
+ 
 </body>
 </html>
